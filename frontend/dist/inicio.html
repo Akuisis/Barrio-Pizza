@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="shortcut icon" href="./img/fav.png" type="image/x-icon">
+  <!-- FontAwesome Pro -->
+  <link rel="stylesheet" href="https://kit-pro.fontawesome.com/releases/v5.12.1/css/pro.min.css">
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Estilos compilados (Tailwind + bp-theme) -->
+  <link rel="stylesheet" type="text/css" href="css/style.css">
+  <title>Barrio Pizza · Gestión de Compras</title>
+</head>
+<body style="background:#F8F9FB; font-family:'Inter',sans-serif;">
+
+<!-- Sidebar toggle button -->
+<button id="bp-toggle" onclick="toggleSidebar()" title="Colapsar menú"
+  style="position:fixed;top:18px;left:228px;z-index:50;background:#fff;border:1px solid #E5E7EB;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.12);transition:left 0.3s ease;padding:0;">
+  <i class="fas fa-chevron-left" id="bp-toggle-icon" style="font-size:9px;color:#6B7280;transition:transform 0.3s;"></i>
+</button>
+
+
+<div class="bp-layout">
+  <!-- ═══════════════════════════════════════════════════
+     SIDEBAR — Barrio Pizza
+     Detecta la página activa automáticamente por URL
+════════════════════════════════════════════════════ -->
+<aside id="bp-sidebar" class="bp-sidebar">
+
+  <!-- Logo -->
+  <div class="bp-sidebar-logo">
+    <img src="img/logo.jpg" alt="Barrio Pizza">
+    <div>
+      <div class="bp-sidebar-logo-text">Barrio Pizza</div>
+      <div class="bp-sidebar-logo-sub">Gestión de Compras</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="bp-sidebar-nav">
+
+    <div class="bp-sidebar-section-title">Principal</div>
+
+    <a href="inicio.html" class="bp-nav-item" data-page="inicio">
+      <i class="fad fa-home bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Inicio</span>
+    </a>
+
+    <a href="dashboard.html" class="bp-nav-item" data-page="dashboard">
+      <i class="fad fa-tachometer-alt bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Dashboard</span>
+    </a>
+
+    <div class="bp-sidebar-section-title" style="margin-top:12px;">Operaciones</div>
+
+    <a href="alertas.html" class="bp-nav-item" data-page="alertas">
+      <i class="fad fa-bell bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Alertas</span>
+      <span id="sidebar-alertas-count" style="margin-left:auto;background:rgba(200,16,46,0.2);color:#F87171;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;display:none;"></span>
+    </a>
+
+    <a href="analisis.html" class="bp-nav-item" data-page="analisis">
+      <i class="fad fa-chart-line bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Análisis</span>
+    </a>
+
+    <a href="proveedores.html" class="bp-nav-item" data-page="proveedores">
+      <i class="fad fa-truck bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Proveedores</span>
+    </a>
+
+    <a href="ordenes.html" class="bp-nav-item" data-page="ordenes">
+      <i class="fad fa-clipboard-list bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Órdenes de Compra</span>
+    </a>
+
+    <div class="bp-sidebar-section-title" style="margin-top:12px;">Inteligencia</div>
+
+    <a href="ia.html" class="bp-nav-item" data-page="ia">
+      <i class="fad fa-robot bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Chat IA</span>
+    </a>
+
+  </nav>
+
+  <!-- Footer -->
+  <div class="bp-sidebar-footer">
+    <a href="#" class="bp-nav-item" style="font-size:12px;">
+      <i class="fad fa-cog bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Configuración</span>
+    </a>
+    <div style="padding:8px 10px;display:flex;align-items:center;gap:8px;margin-top:4px;">
+      <div style="width:28px;height:28px;border-radius:50%;background:rgba(200,16,46,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fas fa-user" style="font-size:11px;color:#F87171;"></i>
+      </div>
+      <div class="bp-sidebar-label">
+        <div style="color:#fff;font-size:12px;font-weight:600;">Gerente de Compras</div>
+        <div style="color:rgba(255,255,255,0.35);font-size:10px;">Barrio Pizza</div>
+      </div>
+    </div>
+  </div>
+
+</aside>
+
+<script>
+// ── Marcar página activa ──────────────────────────────────────
+(function() {
+  const page = window.location.pathname.split('/').pop().replace('.html','') || 'inicio';
+  document.querySelectorAll('.bp-nav-item[data-page]').forEach(function(el) {
+    if (el.dataset.page === page) el.classList.add('active');
+  });
+})();
+
+// ── Toggle sidebar ────────────────────────────────────────────
+function toggleSidebar() {
+  const sidebar = document.getElementById('bp-sidebar');
+  const main    = document.getElementById('bp-main');
+  const btn     = document.getElementById('bp-toggle');
+  const icon    = document.getElementById('bp-toggle-icon');
+
+  const collapsed = sidebar.classList.toggle('collapsed');
+  if (main) main.classList.toggle('sidebar-collapsed', collapsed);
+  btn.style.left = collapsed ? '52px' : '228px';
+  icon.style.transform = collapsed ? 'rotate(180deg)' : '';
+}
+
+// ── Cargar badge de alertas críticas ─────────────────────────
+(function() {
+  if (typeof CONFIG === 'undefined') return;
+  fetch(CONFIG.API_URL + '/api/dashboard-data')
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (!data) return;
+      const criticas = data.alertas.filter(a =>
+        a.tipo_alerta === 'QUIEBRE' || a.tipo_alerta === 'NO_PEDIDO'
+      ).length;
+      if (criticas > 0) {
+        const badge = document.getElementById('sidebar-alertas-count');
+        if (badge) { badge.textContent = criticas; badge.style.display = ''; }
+      }
+    }).catch(function(){});
+})();
+</script>
+
+
+  <main id="bp-main" class="bp-main">
+
+    <!-- Hero -->
+    <div style="background:linear-gradient(135deg,#111827 0%,#1F2937 100%);border-radius:16px;padding:40px 48px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:260px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <img src="img/logo.jpg" style="width:48px;height:48px;border-radius:12px;" alt="Logo">
+          <div>
+            <div style="color:rgba(255,255,255,0.45);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Barrio Pizza</div>
+            <div style="color:#fff;font-size:20px;font-weight:800;line-height:1.2;">Sistema Inteligente de<br>Gestión de Compras</div>
+          </div>
+        </div>
+        <p style="color:rgba(255,255,255,0.6);font-size:13px;line-height:1.7;margin:0 0 24px;max-width:480px;">
+          Analiza automáticamente las órdenes de compra de todas las sucursales, identifica riesgos de quiebre, optimiza el abastecimiento y genera recomendaciones para tomar mejores decisiones.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="dashboard.html"
+            style="background:#C8102E;color:#fff;padding:10px 22px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;transition:background 0.15s;display:inline-flex;align-items:center;gap:7px;"
+            onmouseover="this.style.background='#A00D24'" onmouseout="this.style.background='#C8102E'">
+            <i class="fas fa-tachometer-alt"></i> Ir al Dashboard
+          </a>
+          <a href="alertas.html"
+            style="background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15);padding:10px 22px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;transition:background 0.15s;display:inline-flex;align-items:center;gap:7px;"
+            onmouseover="this.style.background='rgba(255,255,255,0.14)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+            <i class="fas fa-bell"></i> Ver Alertas
+          </a>
+        </div>
+      </div>
+
+      <!-- Ilustración SVG pizza/compras -->
+      <div style="flex-shrink:0;width:200px;height:160px;display:flex;align-items:center;justify-content:center;opacity:0.85;">
+        <svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg" width="200" height="160">
+          <!-- Pizza base -->
+          <circle cx="100" cy="85" r="60" fill="#F59E0B" opacity="0.15"/>
+          <circle cx="100" cy="85" r="50" fill="#F59E0B" opacity="0.2"/>
+          <!-- Slice lines -->
+          <line x1="100" y1="35" x2="100" y2="135" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>
+          <line x1="57" y1="60" x2="143" y2="110" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>
+          <line x1="57" y1="110" x2="143" y2="60" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>
+          <!-- Topping dots -->
+          <circle cx="85" cy="72" r="5" fill="#C8102E" opacity="0.7"/>
+          <circle cx="112" cy="78" r="4" fill="#C8102E" opacity="0.6"/>
+          <circle cx="95" cy="98" r="4.5" fill="#C8102E" opacity="0.65"/>
+          <circle cx="118" cy="96" r="3.5" fill="#16A34A" opacity="0.7"/>
+          <circle cx="78" cy="95" r="3" fill="#16A34A" opacity="0.6"/>
+          <!-- Chart bars (arriba derecha) -->
+          <rect x="148" y="30" width="10" height="30" rx="3" fill="#C8102E" opacity="0.6"/>
+          <rect x="162" y="20" width="10" height="40" rx="3" fill="#C8102E" opacity="0.8"/>
+          <rect x="176" y="38" width="10" height="22" rx="3" fill="#C8102E" opacity="0.5"/>
+          <line x1="145" y1="62" x2="189" y2="62" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+          <!-- Clipboard (izquierda abajo) -->
+          <rect x="22" y="95" width="36" height="44" rx="5" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+          <rect x="30" y="90" width="20" height="8" rx="3" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+          <line x1="28" y1="110" x2="52" y2="110" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+          <line x1="28" y1="118" x2="48" y2="118" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+          <line x1="28" y1="126" x2="44" y2="126" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+          <!-- Check verde -->
+          <circle cx="162" cy="110" r="14" fill="#16A34A" opacity="0.2"/>
+          <circle cx="162" cy="110" r="10" fill="#16A34A" opacity="0.3"/>
+          <polyline points="156,110 160,114 168,106" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- KPIs en tiempo real -->
+    <div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:13px;font-weight:700;color:#374151;">Estado en tiempo real</span>
+      <span id="ultima-actualizacion" style="font-size:11px;color:#9CA3AF;"></span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:28px;" id="kpis-inicio">
+      <!-- poblado por JS -->
+    </div>
+
+    <!-- Alerta urgente si hay quiebres -->
+    <div id="banner-urgente" style="display:none;margin-bottom:20px;"></div>
+
+    <!-- Accesos directos -->
+    <div style="margin-bottom:12px;">
+      <span style="font-size:13px;font-weight:700;color:#374151;">Accesos rápidos</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px;">
+
+      <a href="dashboard.html" class="acceso-card"
+        style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:20px;text-decoration:none;transition:all 0.2s;display:block;"
+        onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)';this.style.borderColor='#C8102E';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.boxShadow='';this.style.borderColor='#E5E7EB';this.style.transform=''">
+        <div style="width:40px;height:40px;background:#FEF2F2;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+          <i class="fad fa-tachometer-alt" style="color:#C8102E;font-size:18px;"></i>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">Dashboard</div>
+        <div style="font-size:12px;color:#9CA3AF;line-height:1.5;">Vista general con KPIs, gráficas y resumen ejecutivo.</div>
+      </a>
+
+      <a href="alertas.html" class="acceso-card"
+        style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:20px;text-decoration:none;transition:all 0.2s;display:block;"
+        onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)';this.style.borderColor='#DC2626';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.boxShadow='';this.style.borderColor='#E5E7EB';this.style.transform=''">
+        <div style="width:40px;height:40px;background:#FEF2F2;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+          <i class="fad fa-bell" style="color:#DC2626;font-size:18px;"></i>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">Alertas <span id="badge-alertas" style="display:none;background:#DC2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px;font-weight:700;"></span></div>
+        <div style="font-size:12px;color:#9CA3AF;line-height:1.5;">Quiebres, excesos e ingredientes no pedidos.</div>
+      </a>
+
+      <a href="analisis.html" class="acceso-card"
+        style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:20px;text-decoration:none;transition:all 0.2s;display:block;"
+        onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)';this.style.borderColor='#2563EB';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.boxShadow='';this.style.borderColor='#E5E7EB';this.style.transform=''">
+        <div style="width:40px;height:40px;background:#EFF6FF;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+          <i class="fad fa-chart-line" style="color:#2563EB;font-size:18px;"></i>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">Análisis</div>
+        <div style="font-size:12px;color:#9CA3AF;line-height:1.5;">Proyecciones, tendencias y comparativas de consumo.</div>
+      </a>
+
+      <a href="proveedores.html" class="acceso-card"
+        style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:20px;text-decoration:none;transition:all 0.2s;display:block;"
+        onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)';this.style.borderColor='#16A34A';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.boxShadow='';this.style.borderColor='#E5E7EB';this.style.transform=''">
+        <div style="width:40px;height:40px;background:#F0FDF4;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+          <i class="fad fa-truck" style="color:#16A34A;font-size:18px;"></i>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">Proveedores</div>
+        <div style="font-size:12px;color:#9CA3AF;line-height:1.5;">Órdenes agrupadas por proveedor listas para enviar.</div>
+      </a>
+
+      <a href="ordenes.html" class="acceso-card"
+        style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:20px;text-decoration:none;transition:all 0.2s;display:block;"
+        onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)';this.style.borderColor='#D97706';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.boxShadow='';this.style.borderColor='#E5E7EB';this.style.transform=''">
+        <div style="width:40px;height:40px;background:#FFFBEB;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+          <i class="fad fa-clipboard-list" style="color:#D97706;font-size:18px;"></i>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">Órdenes de Compra</div>
+        <div style="font-size:12px;color:#9CA3AF;line-height:1.5;">Edita cantidades, sube CSV y exporta la orden corregida.</div>
+      </a>
+
+      <a href="ia.html" class="acceso-card"
+        style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:20px;text-decoration:none;transition:all 0.2s;display:block;"
+        onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)';this.style.borderColor='#7C3AED';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.boxShadow='';this.style.borderColor='#E5E7EB';this.style.transform=''">
+        <div style="width:40px;height:40px;background:#F5F3FF;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+          <i class="fad fa-robot" style="color:#7C3AED;font-size:18px;"></i>
+        </div>
+        <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">Chat IA</div>
+        <div style="font-size:12px;color:#9CA3AF;line-height:1.5;">Consulta el estado de las compras en lenguaje natural.</div>
+      </a>
+
+    </div>
+
+    <!-- Estado del sistema -->
+    <div class="bp-card" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div id="api-dot" style="width:8px;height:8px;border-radius:50%;background:#9CA3AF;flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:#374151;" id="api-label">Verificando conexión...</div>
+          <div style="font-size:11px;color:#9CA3AF;">Backend: <code style="font-size:10px;">${CONFIG ? CONFIG.API_URL : 'N/A'}</code></div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#9CA3AF;text-align:right;">
+        Barrio Pizza · Sistema de Gestión de Compras<br>
+        <span id="hora-sistema"></span>
+      </div>
+    </div>
+
+    <div style="margin-top:48px;padding-top:16px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+  <span style="font-size:12px;color:#9CA3AF;">
+    © <span id="tw-current-year"></span> Barrio Pizza · Sistema de Gestión de Compras
+  </span>
+  <span style="font-size:12px;color:#9CA3AF;">
+    <span id="footer-status" style="display:inline-flex;align-items:center;gap:5px;">
+      <span style="width:6px;height:6px;border-radius:50%;background:#16A34A;display:inline-block;"></span>
+      API conectada
+    </span>
+  </span>
+</div>
+
+  </main>
+</div>
+
+<!-- Scripts globales -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/scripts.js"></script>
+
+<script>
+  // Año en footer
+  (function() {
+    var el = document.getElementById('tw-current-year');
+    if (el) el.textContent = new Date().getFullYear();
+  })();
+
+  // Verificar conexión con la API y actualizar indicador del footer
+  (function() {
+    if (typeof CONFIG === 'undefined') return;
+    var statusEl = document.getElementById('footer-status');
+    fetch(CONFIG.API_URL + '/')
+      .then(function(r) {
+        if (statusEl && r.ok) {
+          statusEl.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:#16A34A;display:inline-block;"></span> API conectada';
+        }
+      })
+      .catch(function() {
+        if (statusEl) {
+          statusEl.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:#DC2626;display:inline-block;"></span> API desconectada';
+        }
+      });
+  })();
+</script>
+
+</body>
+</html>
+
+
+<script>
+async function cargarInicio() {
+  // Hora del sistema
+  function actualizarHora() {
+    document.getElementById('hora-sistema').textContent =
+      new Date().toLocaleString('es-PA', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+  actualizarHora();
+  setInterval(actualizarHora, 60000);
+
+  try {
+    // Verificar API
+    const rRoot = await fetch(`${CONFIG.API_URL}/`);
+    if (rRoot.ok) {
+      document.getElementById('api-dot').style.background   = '#16A34A';
+      document.getElementById('api-dot').style.animation   = 'bp-pulse 2s infinite';
+      document.getElementById('api-label').textContent     = 'API conectada y funcionando';
+      document.getElementById('api-label').style.color     = '#16A34A';
+    }
+
+    // Cargar datos
+    const [r1, r2] = await Promise.all([
+      fetch(`${CONFIG.API_URL}/api/dashboard-data`),
+      fetch(`${CONFIG.API_URL}/api/analisis/dashboard-stats`),
+    ]);
+    const dash  = await r1.json();
+    const stats = await r2.json();
+
+    document.getElementById('ultima-actualizacion').textContent =
+      'Actualizado ' + new Date().toLocaleTimeString('es-PA', { hour:'2-digit', minute:'2-digit' });
+
+    // KPIs
+    const alertas   = dash.alertas || [];
+    const quiebres  = alertas.filter(a => a.tipo_alerta === 'QUIEBRE').length;
+    const noPedidos = alertas.filter(a => a.tipo_alerta === 'NO_PEDIDO').length;
+    const criticos  = quiebres + noPedidos;
+
+    document.getElementById('kpis-inicio').innerHTML = [
+      { v: alertas.length,                   l:'Alertas activas',   icon:'fa-bell',                  bg:'#FEF2F2', c:'#DC2626' },
+      { v: quiebres,                          l:'Quiebres de stock', icon:'fa-exclamation-triangle',  bg:'#FEF2F2', c:'#DC2626' },
+      { v: stats.kpis.sobre_pedidos,          l:'Excesos',           icon:'fa-arrow-up',              bg:'#FFFBEB', c:'#D97706' },
+      { v: dash.sucursales.length,            l:'Sucursales activas',icon:'fa-store',                 bg:'#F0FDF4', c:'#16A34A' },
+      { v: stats.kpis.total_productos,        l:'Ingredientes',      icon:'fa-box-open',              bg:'#EFF6FF', c:'#2563EB' },
+    ].map(k => `
+      <div class="bp-kpi" style="cursor:default;">
+        <div class="bp-kpi-icon" style="background:${k.bg};">
+          <i class="fad ${k.icon}" style="color:${k.c};font-size:16px;"></i>
+        </div>
+        <div class="bp-kpi-value" style="font-size:26px;">${k.v}</div>
+        <div class="bp-kpi-label">${k.l}</div>
+      </div>`).join('');
+
+    // Badge en tarjeta Alertas
+    if (alertas.length > 0) {
+      const badge = document.getElementById('badge-alertas');
+      badge.textContent = alertas.length;
+      badge.style.display = 'inline';
+    }
+
+    // Banner urgente si hay quiebres
+    if (criticos > 0) {
+      document.getElementById('banner-urgente').style.display = 'block';
+      document.getElementById('banner-urgente').innerHTML = `
+        <div style="background:#FEF2F2;border:1px solid #FECACA;border-left:4px solid #DC2626;border-radius:8px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <i class="fad fa-exclamation-circle" style="font-size:20px;color:#DC2626;flex-shrink:0;"></i>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:#DC2626;">⚡ Acción requerida esta semana</div>
+              <div style="font-size:12px;color:#7F1D1D;margin-top:2px;">
+                ${criticos} incidencia(s) crítica(s) detectadas (${quiebres} quiebre(s), ${noPedidos} no pedido(s)).
+                Revisa y corrige las órdenes antes de confirmarlas.
+              </div>
+            </div>
+          </div>
+          <a href="alertas.html"
+            style="background:#DC2626;color:#fff;padding:7px 16px;border-radius:7px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;flex-shrink:0;">
+            Ver alertas críticas →
+          </a>
+        </div>`;
+    }
+
+  } catch(e) {
+    document.getElementById('api-dot').style.background = '#DC2626';
+    document.getElementById('api-label').textContent    = 'No se puede conectar al backend';
+    document.getElementById('api-label').style.color    = '#DC2626';
+    document.getElementById('kpis-inicio').innerHTML    =
+      `<div style="grid-column:1/-1;font-size:12px;color:#9CA3AF;padding:16px;">
+        ⚠️ Sin datos — verifica que el backend esté corriendo en <code>${CONFIG.API_URL}</code>
+      </div>`;
+  }
+}
+
+cargarInicio();
+</script>

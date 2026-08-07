@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="shortcut icon" href="./img/fav.png" type="image/x-icon">
+  <!-- FontAwesome Pro -->
+  <link rel="stylesheet" href="https://kit-pro.fontawesome.com/releases/v5.12.1/css/pro.min.css">
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Estilos compilados (Tailwind + bp-theme) -->
+  <link rel="stylesheet" type="text/css" href="css/style.css">
+  <title>Barrio Pizza · Gestión de Compras</title>
+</head>
+<body style="background:#F8F9FB; font-family:'Inter',sans-serif;">
+
+<!-- Sidebar toggle button -->
+<button id="bp-toggle" onclick="toggleSidebar()" title="Colapsar menú"
+  style="position:fixed;top:18px;left:228px;z-index:50;background:#fff;border:1px solid #E5E7EB;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.12);transition:left 0.3s ease;padding:0;">
+  <i class="fas fa-chevron-left" id="bp-toggle-icon" style="font-size:9px;color:#6B7280;transition:transform 0.3s;"></i>
+</button>
+
+
+<div class="bp-layout">
+  <!-- ═══════════════════════════════════════════════════
+     SIDEBAR — Barrio Pizza
+     Detecta la página activa automáticamente por URL
+════════════════════════════════════════════════════ -->
+<aside id="bp-sidebar" class="bp-sidebar">
+
+  <!-- Logo -->
+  <div class="bp-sidebar-logo">
+    <img src="img/logo.jpg" alt="Barrio Pizza">
+    <div>
+      <div class="bp-sidebar-logo-text">Barrio Pizza</div>
+      <div class="bp-sidebar-logo-sub">Gestión de Compras</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="bp-sidebar-nav">
+
+    <div class="bp-sidebar-section-title">Principal</div>
+
+    <a href="inicio.html" class="bp-nav-item" data-page="inicio">
+      <i class="fad fa-home bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Inicio</span>
+    </a>
+
+    <a href="dashboard.html" class="bp-nav-item" data-page="dashboard">
+      <i class="fad fa-tachometer-alt bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Dashboard</span>
+    </a>
+
+    <div class="bp-sidebar-section-title" style="margin-top:12px;">Operaciones</div>
+
+    <a href="alertas.html" class="bp-nav-item" data-page="alertas">
+      <i class="fad fa-bell bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Alertas</span>
+      <span id="sidebar-alertas-count" style="margin-left:auto;background:rgba(200,16,46,0.2);color:#F87171;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;display:none;"></span>
+    </a>
+
+    <a href="analisis.html" class="bp-nav-item" data-page="analisis">
+      <i class="fad fa-chart-line bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Análisis</span>
+    </a>
+
+    <a href="proveedores.html" class="bp-nav-item" data-page="proveedores">
+      <i class="fad fa-truck bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Proveedores</span>
+    </a>
+
+    <a href="ordenes.html" class="bp-nav-item" data-page="ordenes">
+      <i class="fad fa-clipboard-list bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Órdenes de Compra</span>
+    </a>
+
+    <div class="bp-sidebar-section-title" style="margin-top:12px;">Inteligencia</div>
+
+    <a href="ia.html" class="bp-nav-item" data-page="ia">
+      <i class="fad fa-robot bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Chat IA</span>
+    </a>
+
+  </nav>
+
+  <!-- Footer -->
+  <div class="bp-sidebar-footer">
+    <a href="#" class="bp-nav-item" style="font-size:12px;">
+      <i class="fad fa-cog bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Configuración</span>
+    </a>
+    <div style="padding:8px 10px;display:flex;align-items:center;gap:8px;margin-top:4px;">
+      <div style="width:28px;height:28px;border-radius:50%;background:rgba(200,16,46,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fas fa-user" style="font-size:11px;color:#F87171;"></i>
+      </div>
+      <div class="bp-sidebar-label">
+        <div style="color:#fff;font-size:12px;font-weight:600;">Gerente de Compras</div>
+        <div style="color:rgba(255,255,255,0.35);font-size:10px;">Barrio Pizza</div>
+      </div>
+    </div>
+  </div>
+
+</aside>
+
+<script>
+// ── Marcar página activa ──────────────────────────────────────
+(function() {
+  const page = window.location.pathname.split('/').pop().replace('.html','') || 'inicio';
+  document.querySelectorAll('.bp-nav-item[data-page]').forEach(function(el) {
+    if (el.dataset.page === page) el.classList.add('active');
+  });
+})();
+
+// ── Toggle sidebar ────────────────────────────────────────────
+function toggleSidebar() {
+  const sidebar = document.getElementById('bp-sidebar');
+  const main    = document.getElementById('bp-main');
+  const btn     = document.getElementById('bp-toggle');
+  const icon    = document.getElementById('bp-toggle-icon');
+
+  const collapsed = sidebar.classList.toggle('collapsed');
+  if (main) main.classList.toggle('sidebar-collapsed', collapsed);
+  btn.style.left = collapsed ? '52px' : '228px';
+  icon.style.transform = collapsed ? 'rotate(180deg)' : '';
+}
+
+// ── Cargar badge de alertas críticas ─────────────────────────
+(function() {
+  if (typeof CONFIG === 'undefined') return;
+  fetch(CONFIG.API_URL + '/api/dashboard-data')
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (!data) return;
+      const criticas = data.alertas.filter(a =>
+        a.tipo_alerta === 'QUIEBRE' || a.tipo_alerta === 'NO_PEDIDO'
+      ).length;
+      if (criticas > 0) {
+        const badge = document.getElementById('sidebar-alertas-count');
+        if (badge) { badge.textContent = criticas; badge.style.display = ''; }
+      }
+    }).catch(function(){});
+})();
+</script>
+
+
+  <main id="bp-main" class="bp-main">
+
+    <!-- Header -->
+    <div class="bp-page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 class="bp-page-title">Órdenes de Compra</h1>
+        <p class="bp-page-subtitle">Edita cantidades directamente, recalcula alertas y exporta la orden corregida</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="restablecer()" class="bp-btn-ghost" style="font-size:12px;padding:6px 12px;">
+          <i class="fas fa-undo" style="font-size:10px;"></i> Restablecer
+        </button>
+        <button onclick="guardarLocal()" class="bp-btn-secondary" style="font-size:12px;padding:6px 12px;">
+          <i class="fas fa-save" style="font-size:10px;"></i> Guardar
+        </button>
+        <button onclick="exportarCSV()" class="bp-btn-primary" style="font-size:12px;padding:6px 12px;">
+          <i class="fas fa-download" style="font-size:10px;"></i> Exportar CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner de estado cambios -->
+    <div id="banner-estado" style="display:none;margin-bottom:16px;padding:10px 16px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:8px;"></div>
+
+    <!-- Banner info localStorage -->
+    <div style="margin-bottom:20px;padding:12px 16px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;font-size:12px;color:#1D4ED8;display:flex;align-items:flex-start;gap:10px;">
+      <i class="fad fa-info-circle" style="font-size:16px;margin-top:1px;flex-shrink:0;"></i>
+      <div>
+        <strong>Edición local:</strong> Los cambios que hagas aquí se guardan en tu navegador (localStorage) y puedes exportarlos como CSV para enviarlo al sistema o a los proveedores.
+        También puedes <label for="input-csv" style="color:#C8102E;cursor:pointer;font-weight:600;text-decoration:underline;">subir un nuevo CSV</label> para reemplazar la orden actual.
+        <input type="file" id="input-csv" accept=".csv" style="display:none;" onchange="subirCSV(event)">
+      </div>
+    </div>
+
+    <!-- Zona drag-and-drop upload -->
+    <div id="drop-zone"
+      style="border:2px dashed #D1D5DB;border-radius:10px;padding:28px;text-align:center;margin-bottom:20px;cursor:pointer;transition:all 0.2s;background:#FAFAFA;"
+      onclick="document.getElementById('input-csv').click()"
+      ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
+      <i class="fad fa-cloud-upload" style="font-size:32px;color:#9CA3AF;display:block;margin-bottom:8px;"></i>
+      <p style="font-size:13px;color:#6B7280;margin:0;">Arrastra un archivo CSV aquí o <span style="color:#C8102E;font-weight:600;">haz click para subir</span></p>
+      <p style="font-size:11px;color:#9CA3AF;margin:4px 0 0;">Formato: sucursal, ingrediente_id, cantidad_formatos</p>
+    </div>
+
+    <!-- KPIs en tiempo real -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px;" id="kpis-orden"></div>
+
+    <!-- Filtros -->
+    <div class="bp-card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <input id="filtro-texto" type="text" class="bp-input" placeholder="Buscar ingrediente..." style="font-size:12px;width:200px;" oninput="renderTabla()">
+      <select id="filtro-suc" class="bp-select" style="font-size:12px;min-width:160px;" onchange="renderTabla()">
+        <option value="">Todas las sucursales</option>
+      </select>
+      <select id="filtro-estado" class="bp-select" style="font-size:12px;" onchange="renderTabla()">
+        <option value="">Todos los estados</option>
+        <option value="quiebre">Quiebre</option>
+        <option value="exceso">Exceso</option>
+        <option value="ok">OK</option>
+      </select>
+      <span id="count-filas" style="font-size:12px;color:#9CA3AF;margin-left:auto;"></span>
+    </div>
+
+    <!-- Tabla editable -->
+    <div class="bp-card-lg" style="overflow-x:auto;margin-bottom:20px;">
+      <table class="bp-table" id="tabla-orden">
+        <thead>
+          <tr>
+            <th>Sucursal</th>
+            <th>Ingrediente</th>
+            <th>Formato</th>
+            <th style="text-align:right;">Recomendado</th>
+            <th style="text-align:center;">Cantidad (editable)</th>
+            <th style="text-align:right;">Diferencia</th>
+            <th style="text-align:center;">Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-orden">
+          <tr><td colspan="7" style="text-align:center;padding:40px;color:#9CA3AF;">
+            <i class="fad fa-spinner fa-spin" style="font-size:24px;display:block;margin-bottom:8px;color:#C8102E;"></i>
+            Cargando datos...
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:48px;padding-top:16px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+  <span style="font-size:12px;color:#9CA3AF;">
+    © <span id="tw-current-year"></span> Barrio Pizza · Sistema de Gestión de Compras
+  </span>
+  <span style="font-size:12px;color:#9CA3AF;">
+    <span id="footer-status" style="display:inline-flex;align-items:center;gap:5px;">
+      <span style="width:6px;height:6px;border-radius:50%;background:#16A34A;display:inline-block;"></span>
+      API conectada
+    </span>
+  </span>
+</div>
+
+  </main>
+</div>
+
+<!-- Scripts globales -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/scripts.js"></script>
+
+<script>
+  // Año en footer
+  (function() {
+    var el = document.getElementById('tw-current-year');
+    if (el) el.textContent = new Date().getFullYear();
+  })();
+
+  // Verificar conexión con la API y actualizar indicador del footer
+  (function() {
+    if (typeof CONFIG === 'undefined') return;
+    var statusEl = document.getElementById('footer-status');
+    fetch(CONFIG.API_URL + '/')
+      .then(function(r) {
+        if (statusEl && r.ok) {
+          statusEl.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:#16A34A;display:inline-block;"></span> API conectada';
+        }
+      })
+      .catch(function() {
+        if (statusEl) {
+          statusEl.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:#DC2626;display:inline-block;"></span> API desconectada';
+        }
+      });
+  })();
+</script>
+
+</body>
+</html>
+
+
+<script>
+const LS_KEY = 'bp_ordenes_editadas';
+
+let ordenOriginal = [];   // datos del backend
+let ordenEditada  = [];   // copia editable
+let forecastMap   = {};   // { "sucursal|ingrediente_id": proyeccion }
+let ingredientesMap = {}; // { ingrediente_id: { nombre, formato_compra, unidad_base_por_formato } }
+let cambiosPendientes = false;
+
+// ── Drag & Drop ────────────────────────────────────────────────
+function dragOver(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').style.borderColor = '#C8102E';
+  document.getElementById('drop-zone').style.background  = '#FFF5F5';
+}
+function dragLeave(e) {
+  document.getElementById('drop-zone').style.borderColor = '#D1D5DB';
+  document.getElementById('drop-zone').style.background  = '#FAFAFA';
+}
+function drop(e) {
+  e.preventDefault();
+  dragLeave(e);
+  const file = e.dataTransfer.files[0];
+  if (file && file.name.endsWith('.csv')) procesarCSV(file);
+}
+function subirCSV(e) {
+  const file = e.target.files[0];
+  if (file) procesarCSV(file);
+}
+
+function procesarCSV(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const lines = ev.target.result.split('\n').filter(l => l.trim());
+    const header = lines[0].toLowerCase().split(',').map(h => h.trim().replace(/\s+/g,'_'));
+    const rows = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',');
+      const row  = {};
+      header.forEach((h, idx) => row[h] = (cols[idx]||'').trim().replace(/"/g,''));
+      if (row.sucursal && row.ingrediente_id) {
+        rows.push({ sucursal: row.sucursal, ingrediente_id: row.ingrediente_id, cantidad_formatos: parseFloat(row.cantidad_formatos||0) });
+      }
+    }
+    ordenEditada = enriquecerOrden(rows);
+    ordenOriginal = JSON.parse(JSON.stringify(ordenEditada));
+    mostrarBanner('info', `CSV cargado: ${rows.length} líneas importadas.`);
+    renderTabla();
+    renderKPIs();
+    document.getElementById('drop-zone').style.display = 'none';
+  };
+  reader.readAsText(file);
+}
+
+function enriquecerOrden(rows) {
+  return rows.map(r => {
+    const ing  = ingredientesMap[r.ingrediente_id] || {};
+    const key  = `${r.sucursal}|${r.ingrediente_id}`;
+    const fcast = forecastMap[key] || 0;
+    return {
+      sucursal:         r.sucursal,
+      ingrediente_id:   r.ingrediente_id,
+      nombre:           ing.nombre || r.ingrediente_id,
+      formato_compra:   ing.formato_compra || '—',
+      cantidad_formatos: r.cantidad_formatos,
+      recomendado:      fcast,
+    };
+  });
+}
+
+// ── Cargar datos del backend ────────────────────────────────────
+async function cargarDatos() {
+  try {
+    const [r1, r2, r3] = await Promise.all([
+      fetch(`${CONFIG.API_URL}/api/gestion/ordenes`),
+      fetch(`${CONFIG.API_URL}/api/analisis/forecast`),
+      fetch(`${CONFIG.API_URL}/api/gestion/proveedores`),
+    ]);
+
+    const ordenes    = r1.ok ? await r1.json() : [];
+    const forecast   = r2.ok ? await r2.json() : [];
+
+    // También traer ingredientes para nombres y formatos
+    const rIng = await fetch(`${CONFIG.API_URL}/api/dashboard-data`);
+    const dash = rIng.ok ? await rIng.json() : {};
+
+    // Mapa forecast: { "sucursal|ingrediente_id": proyeccion_semana_7 }
+    forecast.forEach(f => {
+      forecastMap[`${f.sucursal}|${f.ingrediente_id}`] = parseFloat(f.proyeccion_semana_7 || 0);
+    });
+
+    // Enriquecer orden con nombres desde alertas
+    const nombresMap = {};
+    (dash.alertas || []).forEach(a => { nombresMap[a.ingrediente_id] = { nombre: a.nombre }; });
+
+    ordenOriginal = ordenes.map(o => ({
+      sucursal:         o.sucursal,
+      ingrediente_id:   o.ingrediente_id,
+      nombre:           (nombresMap[o.ingrediente_id]||{}).nombre || o.ingrediente_id,
+      formato_compra:   '—',
+      cantidad_formatos: parseFloat(o.cantidad_formatos || 0),
+      recomendado:      forecastMap[`${o.sucursal}|${o.ingrediente_id}`] || 0,
+    }));
+
+    // Intentar cargar cambios guardados
+    const guardado = localStorage.getItem(LS_KEY);
+    if (guardado) {
+      try {
+        const saved = JSON.parse(guardado);
+        // Mezclar: aplicar cantidades guardadas sobre la orden original
+        ordenEditada = ordenOriginal.map(o => {
+          const s = saved.find(x => x.sucursal === o.sucursal && x.ingrediente_id === o.ingrediente_id);
+          return { ...o, cantidad_formatos: s ? s.cantidad_formatos : o.cantidad_formatos };
+        });
+        mostrarBanner('ok', 'Se cargaron los últimos cambios guardados.');
+      } catch { ordenEditada = JSON.parse(JSON.stringify(ordenOriginal)); }
+    } else {
+      ordenEditada = JSON.parse(JSON.stringify(ordenOriginal));
+    }
+
+    // Poblar sucursales
+    const sel = document.getElementById('filtro-suc');
+    [...new Set(ordenOriginal.map(o=>o.sucursal))].sort().forEach(s => {
+      const opt = document.createElement('option'); opt.value = s; opt.textContent = s; sel.appendChild(opt);
+    });
+
+    renderKPIs();
+    renderTabla();
+
+  } catch(e) {
+    document.getElementById('tbody-orden').innerHTML =
+      `<tr><td colspan="7" style="text-align:center;padding:32px;color:#DC2626;font-size:13px;">
+        ⚠️ Error: ${e.message}. Verifica que el backend esté corriendo en ${CONFIG.API_URL}
+      </td></tr>`;
+  }
+}
+
+function renderKPIs() {
+  const total    = ordenEditada.length;
+  const quiebres = ordenEditada.filter(r => estadoFila(r) === 'quiebre').length;
+  const excesos  = ordenEditada.filter(r => estadoFila(r) === 'exceso').length;
+  const ok       = total - quiebres - excesos;
+
+  document.getElementById('kpis-orden').innerHTML = [
+    { v: total,    l:'Total líneas', icon:'fa-list',                 bg:'#F3F4F6', c:'#6B7280' },
+    { v: quiebres, l:'Quiebres',     icon:'fa-exclamation-triangle', bg:'#FEF2F2', c:'#DC2626' },
+    { v: excesos,  l:'Excesos',      icon:'fa-arrow-up',             bg:'#FFFBEB', c:'#D97706' },
+    { v: ok,       l:'OK',           icon:'fa-check-circle',         bg:'#F0FDF4', c:'#16A34A' },
+  ].map(k => `
+    <div class="bp-kpi" style="padding:14px 16px;">
+      <div class="bp-kpi-icon" style="background:${k.bg};width:32px;height:32px;font-size:14px;margin-bottom:8px;">
+        <i class="fad ${k.icon}" style="color:${k.c};"></i>
+      </div>
+      <div class="bp-kpi-value" style="font-size:22px;">${k.v}</div>
+      <div class="bp-kpi-label">${k.l}</div>
+    </div>`).join('');
+}
+
+function estadoFila(r) {
+  if (r.recomendado <= 0) return 'ok';
+  const dif = r.cantidad_formatos - r.recomendado;
+  if (dif < -1)  return 'quiebre';
+  if (dif > 1)   return 'exceso';
+  return 'ok';
+}
+
+function renderTabla() {
+  const texto  = document.getElementById('filtro-texto').value.toLowerCase();
+  const suc    = document.getElementById('filtro-suc').value;
+  const estado = document.getElementById('filtro-estado').value;
+
+  const filas = ordenEditada.filter(r =>
+    (!suc    || r.sucursal === suc) &&
+    (!texto  || r.nombre.toLowerCase().includes(texto) || r.ingrediente_id.toLowerCase().includes(texto)) &&
+    (!estado || estadoFila(r) === estado)
+  );
+
+  document.getElementById('count-filas').textContent = filas.length + ' filas';
+
+  const badges = {
+    ok:      `<span style="background:#F0FDF4;color:#16A34A;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;">✓ OK</span>`,
+    quiebre: `<span style="background:#FEF2F2;color:#DC2626;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;">⚠ Quiebre</span>`,
+    exceso:  `<span style="background:#FFFBEB;color:#D97706;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;">↑ Exceso</span>`,
+  };
+
+  document.getElementById('tbody-orden').innerHTML = filas.map((r, idx) => {
+    const est    = estadoFila(r);
+    const dif    = r.recomendado > 0 ? (r.cantidad_formatos - r.recomendado).toFixed(1) : '—';
+    const difVal = parseFloat(dif);
+    const difColor = est === 'ok' ? '#16A34A' : est === 'quiebre' ? '#DC2626' : '#D97706';
+    const difText  = dif !== '—' ? (difVal >= 0 ? `+${dif}` : dif) : '—';
+    // borde rojo en input si quiebre
+    const inputBorder = est === 'quiebre' ? 'border-color:#DC2626;' : est === 'exceso' ? 'border-color:#D97706;' : '';
+
+    // Encontrar índice real en ordenEditada
+    const realIdx = ordenEditada.indexOf(r);
+
+    return `
+      <tr id="fila-${realIdx}" style="${est !== 'ok' ? `background:${est==='quiebre'?'#FFF8F8':'#FFFDF5'};` : ''}">
+        <td style="font-size:12px;">${r.sucursal}</td>
+        <td style="font-weight:600;font-size:13px;color:#111827;">${r.nombre}<br><span style="font-size:10px;color:#9CA3AF;font-weight:400;">${r.ingrediente_id}</span></td>
+        <td style="font-size:12px;color:#6B7280;">${r.formato_compra}</td>
+        <td style="text-align:right;font-size:12px;color:#6B7280;">${r.recomendado > 0 ? r.recomendado.toFixed(1) : '—'}</td>
+        <td style="text-align:center;">
+          <input type="number" min="0" step="1"
+            value="${r.cantidad_formatos}"
+            style="width:80px;text-align:center;border:1px solid #E5E7EB;${inputBorder}border-radius:6px;padding:5px 8px;font-size:13px;font-weight:600;"
+            onchange="actualizarCantidad(${realIdx}, this.value)"
+            oninput="actualizarCantidad(${realIdx}, this.value)">
+        </td>
+        <td style="text-align:right;font-weight:700;color:${difColor};font-size:13px;">${difText}</td>
+        <td style="text-align:center;">${badges[est]}</td>
+      </tr>`;
+  }).join('');
+}
+
+function actualizarCantidad(idx, valor) {
+  const nueva = parseFloat(valor) || 0;
+  if (nueva < 0) return;
+  ordenEditada[idx].cantidad_formatos = nueva;
+  cambiosPendientes = true;
+  mostrarBanner('warn', 'Tienes cambios sin guardar. Haz clic en "Guardar" para conservarlos o "Exportar CSV".');
+  renderKPIs();
+
+  // Actualizar solo la fila sin re-renderizar toda la tabla
+  const est     = estadoFila(ordenEditada[idx]);
+  const r       = ordenEditada[idx];
+  const dif     = r.recomendado > 0 ? (nueva - r.recomendado).toFixed(1) : '—';
+  const difVal  = parseFloat(dif);
+  const difText = dif !== '—' ? (difVal >= 0 ? `+${dif}` : dif) : '—';
+  const difColor = est === 'ok' ? '#16A34A' : est === 'quiebre' ? '#DC2626' : '#D97706';
+  const fila    = document.getElementById(`fila-${idx}`);
+  if (fila) {
+    fila.cells[5].textContent    = difText;
+    fila.cells[5].style.color    = difColor;
+    fila.cells[6].innerHTML      = est === 'ok'
+      ? `<span style="background:#F0FDF4;color:#16A34A;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;">✓ OK</span>`
+      : est === 'quiebre'
+        ? `<span style="background:#FEF2F2;color:#DC2626;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;">⚠ Quiebre</span>`
+        : `<span style="background:#FFFBEB;color:#D97706;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;">↑ Exceso</span>`;
+  }
+}
+
+function guardarLocal() {
+  localStorage.setItem(LS_KEY, JSON.stringify(
+    ordenEditada.map(r => ({ sucursal: r.sucursal, ingrediente_id: r.ingrediente_id, cantidad_formatos: r.cantidad_formatos }))
+  ));
+  cambiosPendientes = false;
+  mostrarBanner('ok', '✓ Cambios guardados en el navegador correctamente.');
+}
+
+function restablecer() {
+  if (!confirm('¿Restablecer todas las cantidades a los valores originales del sistema?')) return;
+  ordenEditada = JSON.parse(JSON.stringify(ordenOriginal));
+  localStorage.removeItem(LS_KEY);
+  cambiosPendientes = false;
+  mostrarBanner('info', 'Orden restablecida a los valores originales.');
+  renderTabla();
+  renderKPIs();
+}
+
+function exportarCSV() {
+  let csv = 'sucursal,ingrediente_id,cantidad_formatos\n';
+  ordenEditada.forEach(r => { csv += `${r.sucursal},${r.ingrediente_id},${r.cantidad_formatos}\n`; });
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'orden_compra_editada.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function mostrarBanner(tipo, texto) {
+  const el = document.getElementById('banner-estado');
+  const estilos = {
+    ok:   'background:#F0FDF4;border:1px solid #BBF7D0;color:#16A34A;',
+    warn: 'background:#FFFBEB;border:1px solid #FDE68A;color:#D97706;',
+    info: 'background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;',
+    err:  'background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;',
+  };
+  el.style.cssText = `display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:8px;font-size:13px;margin-bottom:16px;${estilos[tipo]||estilos.info}`;
+  el.innerHTML = texto;
+}
+
+cargarDatos();
+</script>

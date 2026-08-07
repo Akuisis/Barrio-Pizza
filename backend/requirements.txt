@@ -1,0 +1,18 @@
+# Barrio Pizza Dashboard - Dependencies
+# Tested with Python 3.14, streamlit 1.60.0, pandas 3.0.5
+# Install: pip install -r requirements.txt
+
+# Core
+streamlit>=1.36.0
+pandas>=2.2.0
+numpy>=1.23.0
+
+# Gráficas interactivas
+plotly>=5.18.0
+
+# Exportación a Excel
+openpyxl>=3.1.0
+
+# IA (opcional — solo necesario si usas el chat con API key)
+# openai>=1.0.0
+# anthropic>=0.25.0

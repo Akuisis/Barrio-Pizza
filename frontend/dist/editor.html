@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="shortcut icon" href="./img/fav.png" type="image/x-icon">
+  <!-- FontAwesome Pro -->
+  <link rel="stylesheet" href="https://kit-pro.fontawesome.com/releases/v5.12.1/css/pro.min.css">
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Estilos compilados (Tailwind + bp-theme) -->
+  <link rel="stylesheet" type="text/css" href="css/style.css">
+  <title>Barrio Pizza · Gestión de Compras</title>
+</head>
+<body style="background:#F8F9FB; font-family:'Inter',sans-serif;">
+
+<!-- Sidebar toggle button -->
+<button id="bp-toggle" onclick="toggleSidebar()" title="Colapsar menú"
+  style="position:fixed;top:18px;left:228px;z-index:50;background:#fff;border:1px solid #E5E7EB;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.12);transition:left 0.3s ease;padding:0;">
+  <i class="fas fa-chevron-left" id="bp-toggle-icon" style="font-size:9px;color:#6B7280;transition:transform 0.3s;"></i>
+</button>
+
+
+<!-- strat wrapper -->
+<div class="min-h-screen flex flex-row">
+
+  <!-- ═══════════════════════════════════════════════════
+     SIDEBAR — Barrio Pizza
+     Detecta la página activa automáticamente por URL
+════════════════════════════════════════════════════ -->
+<aside id="bp-sidebar" class="bp-sidebar">
+
+  <!-- Logo -->
+  <div class="bp-sidebar-logo">
+    <img src="img/logo.jpg" alt="Barrio Pizza">
+    <div>
+      <div class="bp-sidebar-logo-text">Barrio Pizza</div>
+      <div class="bp-sidebar-logo-sub">Gestión de Compras</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="bp-sidebar-nav">
+
+    <div class="bp-sidebar-section-title">Principal</div>
+
+    <a href="inicio.html" class="bp-nav-item" data-page="inicio">
+      <i class="fad fa-home bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Inicio</span>
+    </a>
+
+    <a href="dashboard.html" class="bp-nav-item" data-page="dashboard">
+      <i class="fad fa-tachometer-alt bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Dashboard</span>
+    </a>
+
+    <div class="bp-sidebar-section-title" style="margin-top:12px;">Operaciones</div>
+
+    <a href="alertas.html" class="bp-nav-item" data-page="alertas">
+      <i class="fad fa-bell bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Alertas</span>
+      <span id="sidebar-alertas-count" style="margin-left:auto;background:rgba(200,16,46,0.2);color:#F87171;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;display:none;"></span>
+    </a>
+
+    <a href="analisis.html" class="bp-nav-item" data-page="analisis">
+      <i class="fad fa-chart-line bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Análisis</span>
+    </a>
+
+    <a href="proveedores.html" class="bp-nav-item" data-page="proveedores">
+      <i class="fad fa-truck bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Proveedores</span>
+    </a>
+
+    <a href="ordenes.html" class="bp-nav-item" data-page="ordenes">
+      <i class="fad fa-clipboard-list bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Órdenes de Compra</span>
+    </a>
+
+    <div class="bp-sidebar-section-title" style="margin-top:12px;">Inteligencia</div>
+
+    <a href="ia.html" class="bp-nav-item" data-page="ia">
+      <i class="fad fa-robot bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Chat IA</span>
+    </a>
+
+  </nav>
+
+  <!-- Footer -->
+  <div class="bp-sidebar-footer">
+    <a href="#" class="bp-nav-item" style="font-size:12px;">
+      <i class="fad fa-cog bp-nav-icon"></i>
+      <span class="bp-sidebar-label">Configuración</span>
+    </a>
+    <div style="padding:8px 10px;display:flex;align-items:center;gap:8px;margin-top:4px;">
+      <div style="width:28px;height:28px;border-radius:50%;background:rgba(200,16,46,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fas fa-user" style="font-size:11px;color:#F87171;"></i>
+      </div>
+      <div class="bp-sidebar-label">
+        <div style="color:#fff;font-size:12px;font-weight:600;">Gerente de Compras</div>
+        <div style="color:rgba(255,255,255,0.35);font-size:10px;">Barrio Pizza</div>
+      </div>
+    </div>
+  </div>
+
+</aside>
+
+<script>
+// ── Marcar página activa ──────────────────────────────────────
+(function() {
+  const page = window.location.pathname.split('/').pop().replace('.html','') || 'inicio';
+  document.querySelectorAll('.bp-nav-item[data-page]').forEach(function(el) {
+    if (el.dataset.page === page) el.classList.add('active');
+  });
+})();
+
+// ── Toggle sidebar ────────────────────────────────────────────
+function toggleSidebar() {
+  const sidebar = document.getElementById('bp-sidebar');
+  const main    = document.getElementById('bp-main');
+  const btn     = document.getElementById('bp-toggle');
+  const icon    = document.getElementById('bp-toggle-icon');
+
+  const collapsed = sidebar.classList.toggle('collapsed');
+  if (main) main.classList.toggle('sidebar-collapsed', collapsed);
+  btn.style.left = collapsed ? '52px' : '228px';
+  icon.style.transform = collapsed ? 'rotate(180deg)' : '';
+}
+
+// ── Cargar badge de alertas críticas ─────────────────────────
+(function() {
+  if (typeof CONFIG === 'undefined') return;
+  fetch(CONFIG.API_URL + '/api/dashboard-data')
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (!data) return;
+      const criticas = data.alertas.filter(a =>
+        a.tipo_alerta === 'QUIEBRE' || a.tipo_alerta === 'NO_PEDIDO'
+      ).length;
+      if (criticas > 0) {
+        const badge = document.getElementById('sidebar-alertas-count');
+        if (badge) { badge.textContent = criticas; badge.style.display = ''; }
+      }
+    }).catch(function(){});
+})();
+</script>
+
+
+  <!-- strat content -->
+  <div class="bg-gray-100 flex-1 p-6 md:mt-16 ml-4">
+    <h1 class="text-2xl font-bold mb-6">Editor de Órdenes</h1>
+    <p>Página del editor de órdenes en construcción.</p>
+    <div style="margin-top:48px;padding-top:16px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+  <span style="font-size:12px;color:#9CA3AF;">
+    © <span id="tw-current-year"></span> Barrio Pizza · Sistema de Gestión de Compras
+  </span>
+  <span style="font-size:12px;color:#9CA3AF;">
+    <span id="footer-status" style="display:inline-flex;align-items:center;gap:5px;">
+      <span style="width:6px;height:6px;border-radius:50%;background:#16A34A;display:inline-block;"></span>
+      API conectada
+    </span>
+  </span>
+</div>
+
+  </div>
+</div>
+
+<!-- Scripts globales -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/scripts.js"></script>
+
+<script>
+  // Año en footer
+  (function() {
+    var el = document.getElementById('tw-current-year');
+    if (el) el.textContent = new Date().getFullYear();
+  })();
+
+  // Verificar conexión con la API y actualizar indicador del footer
+  (function() {
+    if (typeof CONFIG === 'undefined') return;
+    var statusEl = document.getElementById('footer-status');
+    fetch(CONFIG.API_URL + '/')
+      .then(function(r) {
+        if (statusEl && r.ok) {
+          statusEl.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:#16A34A;display:inline-block;"></span> API conectada';
+        }
+      })
+      .catch(function() {
+        if (statusEl) {
+          statusEl.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:#DC2626;display:inline-block;"></span> API desconectada';
+        }
+      });
+  })();
+</script>
+
+</body>
+</html>

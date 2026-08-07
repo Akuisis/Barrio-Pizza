@@ -1,0 +1,25 @@
+[project]
+name = "barrio-pizza"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "akuisis", email = "misis6018@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "pandas>=3.0.5",
+    "streamlit>=1.60.0",
+    "plotly>=5.18.0",
+    "numpy>=1.23.0",
+    "openpyxl>=3.1.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.34.0",
+]
+
+[project.scripts]
+barrio-pizza = "barrio_pizza:main"
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"

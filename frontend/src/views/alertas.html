@@ -1,0 +1,388 @@
+@include('./views/base/start.html')
+
+<div class="bp-layout">
+  @include('./views/base/sidebar.html')
+
+  <main id="bp-main" class="bp-main">
+
+    <!-- Header -->
+    <div class="bp-page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 class="bp-page-title">Alertas de Compras</h1>
+        <p class="bp-page-subtitle">Incidencias detectadas en las órdenes de la semana — acción requerida</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="exportarCSV()" class="bp-btn-secondary" style="font-size:12px;padding:6px 12px;">
+          <i class="fas fa-download" style="font-size:10px;"></i> Exportar CSV
+        </button>
+        <button onclick="cargarAlertas()" class="bp-btn-secondary" style="font-size:12px;padding:6px 12px;">
+          <i class="fas fa-sync-alt" style="font-size:10px;"></i> Actualizar
+        </button>
+      </div>
+    </div>
+
+    <!-- KPIs semafóricos -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;" id="kpis-alertas">
+      <div class="bp-kpi" style="border-left:3px solid #E5E7EB;">
+        <div class="bp-kpi-icon" style="background:#F3F4F6;"><i class="fad fa-bell" style="color:#6B7280;font-size:16px;"></i></div>
+        <div class="bp-kpi-value" id="kpi-total">—</div>
+        <div class="bp-kpi-label">Total Alertas</div>
+      </div>
+      <div class="bp-kpi" style="border-left:3px solid #DC2626;">
+        <div class="bp-kpi-icon" style="background:#FEF2F2;"><i class="fad fa-exclamation-circle" style="color:#DC2626;font-size:16px;"></i></div>
+        <div class="bp-kpi-value" id="kpi-quiebre" style="color:#DC2626;">—</div>
+        <div class="bp-kpi-label">Quiebres de Stock</div>
+        <div class="bp-kpi-delta" style="color:#DC2626;">Aumentar pedido</div>
+      </div>
+      <div class="bp-kpi" style="border-left:3px solid #EA580C;">
+        <div class="bp-kpi-icon" style="background:#FFF7ED;"><i class="fad fa-minus-circle" style="color:#EA580C;font-size:16px;"></i></div>
+        <div class="bp-kpi-value" id="kpi-nopedido" style="color:#EA580C;">—</div>
+        <div class="bp-kpi-label">No Pedidos</div>
+        <div class="bp-kpi-delta" style="color:#EA580C;">Agregar a la orden</div>
+      </div>
+      <div class="bp-kpi" style="border-left:3px solid #D97706;">
+        <div class="bp-kpi-icon" style="background:#FFFBEB;"><i class="fad fa-arrow-up" style="color:#D97706;font-size:16px;"></i></div>
+        <div class="bp-kpi-value" id="kpi-exceso" style="color:#D97706;">—</div>
+        <div class="bp-kpi-label">Excesos</div>
+        <div class="bp-kpi-delta" style="color:#D97706;">Reducir cantidad</div>
+      </div>
+      <div class="bp-kpi" style="border-left:3px solid #6B7280;">
+        <div class="bp-kpi-icon" style="background:#F3F4F6;"><i class="fad fa-question-circle" style="color:#6B7280;font-size:16px;"></i></div>
+        <div class="bp-kpi-value" id="kpi-desconocido" style="color:#6B7280;">—</div>
+        <div class="bp-kpi-label">IDs Desconocidos</div>
+        <div class="bp-kpi-delta" style="color:#6B7280;">Revisar catálogo</div>
+      </div>
+    </div>
+
+    <!-- Gráficas resumen -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;" class="bp-charts-row">
+      <div class="bp-card-lg">
+        <div class="bp-section-title">Alertas por Sucursal</div>
+        <div class="bp-section-desc">Click en una barra para filtrar esa sucursal.</div>
+        <div style="height:180px;"><canvas id="chartSuc"></canvas></div>
+      </div>
+      <div class="bp-card-lg">
+        <div class="bp-section-title">Distribución por Tipo</div>
+        <div class="bp-section-desc">Proporción de cada tipo de incidencia.</div>
+        <div style="height:180px;"><canvas id="chartTipos"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="bp-card" style="margin-bottom:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+      <!-- Filtro por tipo (toggle buttons) -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="filtros-tipo">
+        <button onclick="toggleTipo('todos')" data-tipo="todos" class="filtro-tipo-btn activo"
+          style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #D1D5DB;background:#111827;color:#fff;transition:all 0.15s;">
+          Todos
+        </button>
+        <button onclick="toggleTipo('QUIEBRE')" data-tipo="QUIEBRE"
+          style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;transition:all 0.15s;">
+          🔴 Quiebre
+        </button>
+        <button onclick="toggleTipo('NO_PEDIDO')" data-tipo="NO_PEDIDO"
+          style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #FED7AA;background:#FFF7ED;color:#EA580C;transition:all 0.15s;">
+          🟠 No Pedido
+        </button>
+        <button onclick="toggleTipo('EXCESO')" data-tipo="EXCESO"
+          style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #FDE68A;background:#FFFBEB;color:#D97706;transition:all 0.15s;">
+          🟡 Exceso
+        </button>
+        <button onclick="toggleTipo('INGREDIENTE_DESCONOCIDO')" data-tipo="INGREDIENTE_DESCONOCIDO"
+          style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #E5E7EB;background:#F3F4F6;color:#6B7280;transition:all 0.15s;">
+          ⚫ Desconocido
+        </button>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;">
+        <select id="filtro-sucursal" class="bp-select" style="min-width:140px;font-size:12px;" onchange="aplicarFiltros()">
+          <option value="">Todas las sucursales</option>
+        </select>
+        <input id="filtro-texto" type="text" class="bp-input" placeholder="Buscar ingrediente..." style="font-size:12px;width:180px;" oninput="aplicarFiltros()">
+        <span id="resultado-count" style="font-size:12px;color:#6B7280;align-self:center;"></span>
+      </div>
+    </div>
+
+    <!-- Tarjetas de alertas -->
+    <div id="alertas-container" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:24px;">
+      <div class="bp-loading">
+        <i class="fad fa-spinner fa-spin" style="font-size:28px;color:#C8102E;"></i>
+        <span>Cargando alertas...</span>
+      </div>
+    </div>
+
+    @include('./views/base/footer.html')
+  </main>
+</div>
+
+<!-- Panel detalle -->
+<div id="panel-detalle" style="position:fixed;top:0;right:0;height:100%;width:380px;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,0.1);z-index:100;transform:translateX(100%);transition:transform 0.3s ease;display:flex;flex-direction:column;">
+  <div style="padding:20px;border-bottom:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;">
+    <span style="font-size:14px;font-weight:700;color:#111827;">Detalle de Alerta</span>
+    <button onclick="cerrarPanel()" style="background:none;border:none;cursor:pointer;color:#6B7280;font-size:18px;padding:4px;">×</button>
+  </div>
+  <div id="panel-contenido" style="flex:1;overflow-y:auto;padding:20px;"></div>
+</div>
+<div id="panel-overlay" onclick="cerrarPanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.2);z-index:99;"></div>
+
+@include('./views/base/end.html')
+
+<script>
+const TIPO_CFG = {
+  QUIEBRE:                 { label:'Quiebre de Stock', color:'#DC2626', bg:'#FEF2F2', bdr:'#FECACA', icon:'🔴', rec:'Aumentar la cantidad pedida para cubrir la necesidad proyectada.' },
+  NO_PEDIDO:               { label:'No Pedido',        color:'#EA580C', bg:'#FFF7ED', bdr:'#FED7AA', icon:'🟠', rec:'Agregar este ingrediente a la orden de compra antes de confirmarla.' },
+  EXCESO:                  { label:'Exceso de Pedido', color:'#D97706', bg:'#FFFBEB', bdr:'#FDE68A', icon:'🟡', rec:'Reducir la cantidad pedida para liberar capital y evitar vencimientos.' },
+  INGREDIENTE_DESCONOCIDO: { label:'ID Desconocido',   color:'#6B7280', bg:'#F9FAFB', bdr:'#E5E7EB', icon:'⚫', rec:'Verificar si el ID es un error tipográfico o falta en el catálogo.' },
+};
+
+let todosAlertas = [];
+let filtroTipo = 'todos';
+let chartSuc, chartTipos;
+
+async function cargarAlertas() {
+  try {
+    const res = await fetch(`${CONFIG.API_URL}/api/dashboard-data`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    todosAlertas = data.alertas;
+
+    // Poblar select de sucursales
+    const sel = document.getElementById('filtro-sucursal');
+    const sucs = [...new Set(todosAlertas.map(a => a.sucursal))].sort();
+    sucs.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+
+    actualizarKPIs(todosAlertas);
+    renderGraficas(todosAlertas);
+    aplicarFiltros();
+  } catch(e) {
+    document.getElementById('alertas-container').innerHTML =
+      `<div class="bp-error"><i class="fad fa-exclamation-circle" style="font-size:28px;"></i>Error al cargar: ${e.message}<br><small>Verifica que el backend esté corriendo en ${CONFIG.API_URL}</small></div>`;
+  }
+}
+
+function actualizarKPIs(alertas) {
+  const c = t => alertas.filter(a => a.tipo_alerta === t).length;
+  document.getElementById('kpi-total').textContent       = alertas.length;
+  document.getElementById('kpi-quiebre').textContent     = c('QUIEBRE');
+  document.getElementById('kpi-nopedido').textContent    = c('NO_PEDIDO');
+  document.getElementById('kpi-exceso').textContent      = c('EXCESO');
+  document.getElementById('kpi-desconocido').textContent = c('INGREDIENTE_DESCONOCIDO');
+}
+
+function renderGraficas(alertas) {
+  // Alertas por sucursal
+  const cSuc = {};
+  alertas.forEach(a => cSuc[a.sucursal] = (cSuc[a.sucursal]||0)+1);
+  const sucSorted = Object.entries(cSuc).sort((a,b)=>b[1]-a[1]);
+
+  const ctxSuc = document.getElementById('chartSuc');
+  if (chartSuc) chartSuc.destroy();
+  chartSuc = new Chart(ctxSuc, {
+    type:'bar',
+    data:{
+      labels: sucSorted.map(s=>s[0]),
+      datasets:[{ data:sucSorted.map(s=>s[1]), backgroundColor:'rgba(200,16,46,0.15)', borderColor:'#C8102E', borderWidth:1.5, borderRadius:6 }]
+    },
+    options:{
+      maintainAspectRatio:false,
+      onClick:(e,els)=>{ if(els.length){ document.getElementById('filtro-sucursal').value=sucSorted[els[0].index][0]; aplicarFiltros(); } },
+      plugins:{ legend:{display:false} },
+      scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{grid:{color:'#F3F4F6'},ticks:{font:{size:10},precision:0}} }
+    }
+  });
+
+  // Distribución tipos
+  const cTip = {};
+  alertas.forEach(a => cTip[a.tipo_alerta]=(cTip[a.tipo_alerta]||0)+1);
+  const ctxTip = document.getElementById('chartTipos');
+  if (chartTipos) chartTipos.destroy();
+  chartTipos = new Chart(ctxTip, {
+    type:'doughnut',
+    data:{
+      labels: Object.keys(cTip).map(t=>(TIPO_CFG[t]||{}).label||t),
+      datasets:[{ data:Object.values(cTip), backgroundColor:Object.keys(cTip).map(t=>(TIPO_CFG[t]||{}).color||'#9CA3AF'), borderWidth:2, borderColor:'#fff' }]
+    },
+    options:{ maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{font:{size:11},boxWidth:10} } }, cutout:'65%' }
+  });
+}
+
+function aplicarFiltros() {
+  const texto   = document.getElementById('filtro-texto').value.toLowerCase();
+  const sucursal = document.getElementById('filtro-sucursal').value;
+
+  const filtradas = todosAlertas.filter(a =>
+    (filtroTipo === 'todos' || a.tipo_alerta === filtroTipo) &&
+    (sucursal === '' || a.sucursal === sucursal) &&
+    (texto === '' || a.nombre.toLowerCase().includes(texto) || a.sucursal.toLowerCase().includes(texto))
+  );
+
+  document.getElementById('resultado-count').textContent =
+    filtradas.length + ' de ' + todosAlertas.length + ' alertas';
+
+  renderTarjetas(filtradas);
+}
+
+function toggleTipo(tipo) {
+  filtroTipo = tipo;
+  document.querySelectorAll('.filtro-tipo-btn').forEach(b => {
+    const activo = b.dataset.tipo === tipo;
+    b.style.background = activo ? '#111827' : '';
+    b.style.color = activo ? '#fff' : '';
+    b.style.borderColor = activo ? '#111827' : '';
+  });
+  // Para los botones de tipo específico, restaurar colores originales
+  if (tipo !== 'todos') {
+    const cfg = TIPO_CFG[tipo] || {};
+    const btn = document.querySelector(`[data-tipo="${tipo}"]`);
+    if (btn && tipo !== 'todos') { btn.style.background = '#111827'; btn.style.color = '#fff'; }
+  }
+  aplicarFiltros();
+}
+
+function renderTarjetas(alertas) {
+  const cont = document.getElementById('alertas-container');
+  if (!alertas.length) {
+    cont.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:#6B7280;font-size:13px;">
+      <i class="fad fa-check-circle" style="font-size:40px;color:#16A34A;display:block;margin-bottom:12px;"></i>
+      Sin alertas para los filtros seleccionados.
+    </div>`;
+    return;
+  }
+
+  cont.innerHTML = alertas.map(a => {
+    const cfg = TIPO_CFG[a.tipo_alerta] || {};
+    const difColor = a.diferencia < 0 ? '#DC2626' : (a.diferencia > 0 ? '#D97706' : '#16A34A');
+    const difLabel = a.diferencia < 0
+      ? `−${Math.abs(a.diferencia)} formatos (faltante)`
+      : a.diferencia > 0
+        ? `+${a.diferencia} formatos (exceso)`
+        : 'Cantidad exacta';
+
+    return `
+    <div class="alerta-card" onclick="abrirPanel(${JSON.stringify(a).replace(/"/g,'&quot;')})"
+      style="background:#fff;border:1px solid ${cfg.bdr||'#E5E7EB'};border-top:3px solid ${cfg.color||'#E5E7EB'};border-radius:10px;padding:16px;cursor:pointer;transition:box-shadow 0.2s,transform 0.2s;"
+      onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)';this.style.transform='translateY(-1px)'"
+      onmouseout="this.style.boxShadow='';this.style.transform=''">
+
+      <!-- Header tarjeta -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+        <span style="background:${cfg.bg};color:${cfg.color};border:1px solid ${cfg.bdr};padding:3px 8px;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">
+          ${cfg.icon} ${cfg.label||a.tipo_alerta}
+        </span>
+        <span style="font-size:11px;color:#9CA3AF;background:#F9FAFB;padding:2px 8px;border-radius:8px;">${a.sucursal}</span>
+      </div>
+
+      <!-- Nombre ingrediente -->
+      <div style="font-size:15px;font-weight:700;color:#111827;margin-bottom:2px;">${a.nombre}</div>
+      <div style="font-size:11px;color:#9CA3AF;margin-bottom:12px;">
+        <i class="fas fa-truck" style="font-size:9px;"></i> ${a.proveedor}
+      </div>
+
+      <!-- Métricas -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+        <div style="background:#F9FAFB;border-radius:6px;padding:8px;text-align:center;">
+          <div style="font-size:16px;font-weight:700;color:#111827;">${a.stock_actual}</div>
+          <div style="font-size:10px;color:#9CA3AF;">Stock actual</div>
+        </div>
+        <div style="background:#F9FAFB;border-radius:6px;padding:8px;text-align:center;">
+          <div style="font-size:16px;font-weight:700;color:#111827;">${a.necesidad_formatos}</div>
+          <div style="font-size:10px;color:#9CA3AF;">Necesarios</div>
+        </div>
+        <div style="background:#F9FAFB;border-radius:6px;padding:8px;text-align:center;">
+          <div style="font-size:16px;font-weight:700;color:#111827;">${a.orden_formatos}</div>
+          <div style="font-size:10px;color:#9CA3AF;">Pedidos</div>
+        </div>
+      </div>
+
+      <!-- Diferencia -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:6px 10px;background:${cfg.bg};border-radius:6px;">
+        <span style="font-size:11px;color:#6B7280;">Diferencia</span>
+        <span style="font-size:13px;font-weight:700;color:${difColor};">${difLabel}</span>
+      </div>
+
+      <!-- Mensaje -->
+      <div style="font-size:12px;color:#6B7280;line-height:1.5;margin-bottom:8px;">${a.mensaje}</div>
+
+      <!-- Recomendación -->
+      <div style="font-size:11px;color:${cfg.color};font-weight:600;display:flex;align-items:center;gap:4px;">
+        <i class="fas fa-lightbulb" style="font-size:10px;"></i>
+        ${cfg.rec||'Revisar esta alerta.'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function abrirPanel(alerta) {
+  const cfg = TIPO_CFG[alerta.tipo_alerta] || {};
+  const difColor = alerta.diferencia < 0 ? '#DC2626' : '#D97706';
+  document.getElementById('panel-contenido').innerHTML = `
+    <div style="margin-bottom:16px;">
+      <span style="background:${cfg.bg};color:${cfg.color};border:1px solid ${cfg.bdr||'#E5E7EB'};padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;text-transform:uppercase;">
+        ${cfg.icon} ${cfg.label||alerta.tipo_alerta}
+      </span>
+    </div>
+    <h2 style="font-size:18px;font-weight:800;color:#111827;margin:0 0 4px;">${alerta.nombre}</h2>
+    <p style="font-size:12px;color:#9CA3AF;margin:0 0 20px;"><i class="fas fa-store"></i> ${alerta.sucursal} &nbsp;·&nbsp; <i class="fas fa-truck"></i> ${alerta.proveedor}</p>
+
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+      ${metricaPanel('Stock actual', alerta.stock_actual + ' uds.', '#6B7280')}
+      ${metricaPanel('Consumo proyectado', alerta.consumo_proyectado + ' uds.', '#2563EB')}
+      ${metricaPanel('Formatos necesarios', alerta.necesidad_formatos + ' formatos', '#111827')}
+      ${metricaPanel('Formatos pedidos', alerta.orden_formatos + ' formatos', '#111827')}
+      ${metricaPanel('Diferencia', (alerta.diferencia > 0 ? '+' : '') + alerta.diferencia + ' formatos', difColor)}
+    </div>
+
+    <div style="background:#F9FAFB;border-radius:8px;padding:14px;margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;margin-bottom:6px;">¿Qué significa?</div>
+      <p style="font-size:13px;color:#374151;line-height:1.6;margin:0;">${alerta.mensaje}</p>
+    </div>
+
+    <div style="background:${cfg.bg};border:1px solid ${cfg.bdr||'#E5E7EB'};border-radius:8px;padding:14px;">
+      <div style="font-size:11px;font-weight:700;color:${cfg.color};text-transform:uppercase;margin-bottom:6px;">
+        <i class="fas fa-lightbulb"></i> Recomendación
+      </div>
+      <p style="font-size:13px;color:#374151;line-height:1.6;margin:0;">${cfg.rec}</p>
+    </div>
+  `;
+  document.getElementById('panel-detalle').style.transform = 'translateX(0)';
+  document.getElementById('panel-overlay').style.display = 'block';
+}
+
+function metricaPanel(label, valor, color) {
+  return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#fff;border:1px solid #F3F4F6;border-radius:6px;">
+    <span style="font-size:12px;color:#6B7280;">${label}</span>
+    <span style="font-size:13px;font-weight:700;color:${color};">${valor}</span>
+  </div>`;
+}
+
+function cerrarPanel() {
+  document.getElementById('panel-detalle').style.transform = 'translateX(100%)';
+  document.getElementById('panel-overlay').style.display = 'none';
+}
+
+function exportarCSV() {
+  const texto    = document.getElementById('filtro-texto').value.toLowerCase();
+  const sucursal = document.getElementById('filtro-sucursal').value;
+  const datos    = todosAlertas.filter(a =>
+    (filtroTipo === 'todos' || a.tipo_alerta === filtroTipo) &&
+    (sucursal === '' || a.sucursal === sucursal) &&
+    (texto === '' || a.nombre.toLowerCase().includes(texto))
+  );
+  let csv = 'Sucursal,Ingrediente,Proveedor,Tipo,Stock Actual,Consumo Proyectado,Formatos Necesarios,Formatos Pedidos,Diferencia,Mensaje\n';
+  datos.forEach(a => {
+    csv += `"${a.sucursal}","${a.nombre}","${a.proveedor}","${a.tipo_alerta}",${a.stock_actual},${a.consumo_proyectado},${a.necesidad_formatos},${a.orden_formatos},${a.diferencia},"${a.mensaje.replace(/"/g,'""')}"\n`;
+  });
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = 'alertas_barrio_pizza.csv'; link.click();
+  URL.revokeObjectURL(url);
+}
+
+cargarAlertas();
+</script>
+
+<style>
+@media (max-width:900px) { .bp-charts-row { grid-template-columns:1fr !important; } }
+#panel-detalle { font-family:'Inter',sans-serif; }
+</style>

@@ -1,0 +1,320 @@
+@include('./views/base/start.html')
+
+<div class="bp-layout">
+  @include('./views/base/sidebar.html')
+
+  <main id="bp-main" class="bp-main">
+
+    <!-- Page header -->
+    <div class="bp-page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 class="bp-page-title">Dashboard</h1>
+        <p class="bp-page-subtitle">Estado general de compras — semana actual</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="last-update" style="font-size:12px;color:#9CA3AF;"></span>
+        <button onclick="recargarDatos()" class="bp-btn-secondary" style="font-size:12px;padding:6px 12px;">
+          <i class="fas fa-sync-alt" style="font-size:10px;"></i> Actualizar
+        </button>
+      </div>
+    </div>
+
+    <!-- Resumen ejecutivo -->
+    <div id="resumen-banner" class="bp-card" style="background:linear-gradient(135deg,#111827 0%,#1F2937 100%);border:none;margin-bottom:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+      <div style="width:44px;height:44px;background:rgba(200,16,46,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fad fa-brain" style="font-size:22px;color:#F87171;"></i>
+      </div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Resumen Ejecutivo</div>
+        <p id="resumen-texto" style="font-size:14px;color:#F9FAFB;line-height:1.6;margin:0;">Cargando análisis...</p>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px;" id="kpis-grid">
+      <!-- poblado por JS -->
+    </div>
+
+    <!-- Gráficas fila 1 -->
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px;" class="bp-charts-row">
+
+      <div class="bp-card-lg">
+        <div class="bp-section-title">Tendencia de Consumo Semanal</div>
+        <div class="bp-section-desc">Consumo total S1–S6 vs proyección S7. Las semanas recientes tienen mayor peso en el cálculo.</div>
+        <div style="height:240px;"><canvas id="chartTendencia"></canvas></div>
+      </div>
+
+      <div class="bp-card-lg">
+        <div class="bp-section-title">Distribución de Alertas</div>
+        <div class="bp-section-desc">Por tipo de incidencia activa.</div>
+        <div style="height:180px;display:flex;align-items:center;justify-content:center;">
+          <canvas id="chartDonut"></canvas>
+        </div>
+        <div id="donut-legend" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:12px;"></div>
+      </div>
+
+    </div>
+
+    <!-- Gráficas fila 2 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;" class="bp-charts-row">
+
+      <div class="bp-card-lg">
+        <div class="bp-section-title">Alertas por Sucursal</div>
+        <div class="bp-section-desc">Sucursales con mayor número de incidencias esta semana.</div>
+        <div style="height:200px;"><canvas id="chartSucursales"></canvas></div>
+      </div>
+
+      <div class="bp-card-lg">
+        <div class="bp-section-title">Top Ingredientes por Consumo</div>
+        <div class="bp-section-desc">Los 5 ingredientes de mayor movimiento histórico.</div>
+        <div style="height:200px;"><canvas id="chartIngredientes"></canvas></div>
+      </div>
+
+    </div>
+
+    <!-- Alertas recientes -->
+    <div class="bp-card-lg" style="margin-bottom:20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <div class="bp-section-title" style="margin-bottom:0;">Alertas Críticas Recientes</div>
+          <div class="bp-section-desc" style="margin-bottom:0;">QUIEBRE y NO_PEDIDO — requieren acción inmediata</div>
+        </div>
+        <a href="alertas.html" class="bp-btn-secondary" style="font-size:12px;padding:6px 12px;">
+          Ver todas <i class="fas fa-arrow-right" style="font-size:10px;"></i>
+        </a>
+      </div>
+      <div id="alertas-recientes">
+        <div class="bp-loading"><i class="fad fa-spinner fa-spin" style="font-size:24px;"></i> Cargando alertas...</div>
+      </div>
+    </div>
+
+    <!-- Recomendaciones -->
+    <div class="bp-card-lg" style="margin-bottom:20px;">
+      <div class="bp-section-title">Recomendaciones Inteligentes</div>
+      <div class="bp-section-desc">Generadas automáticamente desde el análisis de alertas y consumo.</div>
+      <ul id="recomendaciones-lista" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;">
+        <!-- poblado por JS -->
+      </ul>
+    </div>
+
+    @include('./views/base/footer.html')
+  </main>
+</div>
+
+@include('./views/base/end.html')
+
+<script>
+const TIPO_CONFIG = {
+  QUIEBRE:                { label:'Quiebre de stock', color:'#DC2626', bg:'#FEF2F2', icon:'🔴', badge:'bp-badge-red',    desc:'La orden cubre menos de lo necesario — riesgo de quedarse sin stock.' },
+  NO_PEDIDO:              { label:'No pedido',         color:'#EA580C', bg:'#FFF7ED', icon:'🟠', badge:'bp-badge-orange', desc:'El ingrediente es necesario pero no aparece en la orden.' },
+  EXCESO:                 { label:'Exceso',             color:'#D97706', bg:'#FFFBEB', icon:'🟡', badge:'bp-badge-yellow', desc:'Se pide más de lo necesario — capital inmovilizado.' },
+  INGREDIENTE_DESCONOCIDO:{ label:'ID desconocido',     color:'#6B7280', bg:'#F3F4F6', icon:'⚫', badge:'bp-badge-gray',   desc:'El ingrediente no existe en el catálogo.' },
+};
+
+async function recargarDatos() {
+  document.getElementById('resumen-texto').textContent = 'Cargando análisis...';
+  await cargarDashboard();
+}
+
+async function cargarDashboard() {
+  try {
+    const [r1, r2] = await Promise.all([
+      fetch(`${CONFIG.API_URL}/api/dashboard-data`),
+      fetch(`${CONFIG.API_URL}/api/analisis/dashboard-stats`),
+    ]);
+    const dash  = await r1.json();
+    const stats = await r2.json();
+
+    document.getElementById('last-update').textContent =
+      'Actualizado ' + new Date().toLocaleTimeString('es-PA', {hour:'2-digit',minute:'2-digit'});
+
+    renderKPIs(dash, stats);
+    renderResumen(dash, stats);
+    renderTendencia(stats);
+    renderDonut(dash.alertas);
+    renderSucursales(dash.alertas);
+    renderIngredientes(stats);
+    renderAlertasRecientes(dash.alertas);
+    renderRecomendaciones(stats.recomendaciones || []);
+
+  } catch(e) {
+    document.getElementById('resumen-texto').textContent =
+      '⚠️ Error al conectar con el backend. Verifica que esté corriendo en ' + CONFIG.API_URL;
+  }
+}
+
+function renderKPIs(dash, stats) {
+  const criticos = dash.alertas.filter(a => a.tipo_alerta==='QUIEBRE'||a.tipo_alerta==='NO_PEDIDO').length;
+  const kpis = [
+    { valor: dash.alertas.length,     label:'Total Alertas',       icon:'fa-bell',          iconBg:'#FEF2F2', iconColor:'#DC2626', delta: criticos + ' críticas' },
+    { valor: stats.kpis.riesgo_quiebre, label:'Riesgo de Quiebre', icon:'fa-exclamation-triangle', iconBg:'#FEF2F2', iconColor:'#DC2626', delta:'Aumentar pedidos' },
+    { valor: stats.kpis.sobre_pedidos,  label:'Sobre Pedidos',     icon:'fa-arrow-up',      iconBg:'#FFFBEB', iconColor:'#D97706', delta:'Reducir cantidades' },
+    { valor: stats.kpis.total_productos,label:'Ingredientes',      icon:'fa-box-open',      iconBg:'#F0FDF4', iconColor:'#16A34A', delta:'En el catálogo' },
+    { valor: dash.sucursales.length,    label:'Sucursales',        icon:'fa-store',         iconBg:'#EFF6FF', iconColor:'#2563EB', delta:'Activas' },
+  ];
+
+  document.getElementById('kpis-grid').innerHTML = kpis.map(k => `
+    <div class="bp-kpi">
+      <div class="bp-kpi-icon" style="background:${k.iconBg};">
+        <i class="fad ${k.icon}" style="color:${k.iconColor};font-size:18px;"></i>
+      </div>
+      <div class="bp-kpi-value">${k.valor}</div>
+      <div class="bp-kpi-label">${k.label}</div>
+      <div class="bp-kpi-delta" style="color:${k.iconColor};">${k.delta}</div>
+    </div>
+  `).join('');
+}
+
+function renderResumen(dash, stats) {
+  const total = dash.alertas.length;
+  const criticos = dash.alertas.filter(a => a.tipo_alerta==='QUIEBRE'||a.tipo_alerta==='NO_PEDIDO').length;
+  const sucTop = Object.keys(stats.ranking_sucursales||{})[0] || 'N/A';
+  let texto = total === 0
+    ? `✅ Sin incidencias activas. Las ${dash.sucursales.length} sucursales están abastecidas correctamente para la próxima semana.`
+    : `Se detectaron ${total} alerta(s) esta semana, de las cuales ${criticos} son críticas (quiebre o no pedido). ` +
+      `La sucursal ${sucTop} concentra la mayor demanda. ` +
+      (criticos > 0 ? `⚡ Acción inmediata requerida en ${criticos} ingrediente(s).` : '');
+  document.getElementById('resumen-texto').textContent = texto;
+}
+
+function renderTendencia(stats) {
+  const labels = Object.keys(stats.tendencia||{});
+  const valores = Object.values(stats.tendencia||{});
+  const ctx = document.getElementById('chartTendencia');
+  new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:[...labels,'S7 (Proy)'],
+      datasets:[
+        { label:'Consumo histórico', data:valores, borderColor:'#C8102E', backgroundColor:'rgba(200,16,46,0.07)', fill:true, tension:0.4, pointRadius:4, pointBackgroundColor:'#C8102E' },
+      ]
+    },
+    options:{
+      maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ grid:{ display:false }, ticks:{ font:{ size:11 } } },
+        y:{ grid:{ color:'#F3F4F6' }, ticks:{ font:{ size:11 } } }
+      }
+    }
+  });
+}
+
+function renderDonut(alertas) {
+  const counts = {};
+  alertas.forEach(a => counts[a.tipo_alerta] = (counts[a.tipo_alerta]||0)+1);
+  const tipos = Object.keys(counts);
+  const colores = tipos.map(t => (TIPO_CONFIG[t]||{}).color||'#9CA3AF');
+
+  const ctx = document.getElementById('chartDonut');
+  new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels: tipos.map(t => (TIPO_CONFIG[t]||{}).label||t),
+      datasets:[{ data:Object.values(counts), backgroundColor:colores, borderWidth:2, borderColor:'#fff' }]
+    },
+    options:{
+      maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      cutout:'72%'
+    }
+  });
+
+  // Leyenda personalizada
+  document.getElementById('donut-legend').innerHTML = tipos.map(t => `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:${(TIPO_CONFIG[t]||{}).color||'#9CA3AF'};display:inline-block;"></span>
+        <span style="color:#6B7280;">${(TIPO_CONFIG[t]||{}).label||t}</span>
+      </div>
+      <span style="font-weight:700;color:#111827;">${counts[t]}</span>
+    </div>
+  `).join('');
+}
+
+function renderSucursales(alertas) {
+  const counts = {};
+  alertas.forEach(a => counts[a.sucursal]=(counts[a.sucursal]||0)+1);
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  new Chart(document.getElementById('chartSucursales'), {
+    type:'bar',
+    data:{
+      labels: sorted.map(s=>s[0]),
+      datasets:[{ label:'Alertas', data:sorted.map(s=>s[1]), backgroundColor:'rgba(200,16,46,0.15)', borderColor:'#C8102E', borderWidth:1.5, borderRadius:6 }]
+    },
+    options:{
+      maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ grid:{display:false}, ticks:{font:{size:11}} },
+        y:{ grid:{color:'#F3F4F6'}, ticks:{font:{size:11},precision:0} }
+      }
+    }
+  });
+}
+
+function renderIngredientes(stats) {
+  const top = Object.entries(stats.top_ingredientes||{}).slice(0,5);
+  new Chart(document.getElementById('chartIngredientes'), {
+    type:'bar',
+    data:{
+      labels: top.map(i=>i[0]),
+      datasets:[{ label:'Consumo', data:top.map(i=>i[1]), backgroundColor:'rgba(37,99,235,0.12)', borderColor:'#2563EB', borderWidth:1.5, borderRadius:6 }]
+    },
+    options:{
+      indexAxis:'y',
+      maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ grid:{color:'#F3F4F6'}, ticks:{font:{size:11}} },
+        y:{ grid:{display:false}, ticks:{font:{size:11}} }
+      }
+    }
+  });
+}
+
+function renderAlertasRecientes(alertas) {
+  const criticas = alertas.filter(a=>a.tipo_alerta==='QUIEBRE'||a.tipo_alerta==='NO_PEDIDO').slice(0,6);
+  const el = document.getElementById('alertas-recientes');
+  if (!criticas.length) {
+    el.innerHTML = '<div style="padding:20px;text-align:center;color:#6B7280;font-size:13px;">✅ Sin alertas críticas esta semana.</div>';
+    return;
+  }
+  el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;">` +
+    criticas.map(a => {
+      const cfg = TIPO_CONFIG[a.tipo_alerta] || {};
+      return `
+        <div style="border:1px solid ${cfg.color||'#E5E7EB'};border-left:3px solid ${cfg.color||'#E5E7EB'};border-radius:8px;padding:14px;background:${cfg.bg||'#fff'};">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span class="bp-badge bp-badge-${a.tipo_alerta==='QUIEBRE'?'red':a.tipo_alerta==='NO_PEDIDO'?'orange':'yellow'}">${cfg.icon||''} ${cfg.label||a.tipo_alerta}</span>
+            <span style="font-size:11px;color:#6B7280;">${a.sucursal}</span>
+          </div>
+          <div style="font-size:13px;font-weight:600;color:#111827;margin-bottom:4px;">${a.nombre}</div>
+          <div style="font-size:12px;color:#6B7280;line-height:1.5;">${a.mensaje}</div>
+          <div style="margin-top:8px;font-size:11px;color:${cfg.color};font-weight:600;">
+            ${a.diferencia < 0 ? '⚡ Agregar ' + Math.abs(a.diferencia) + ' formato(s)' : cfg.desc||''}
+          </div>
+        </div>`;
+    }).join('') + '</div>';
+}
+
+function renderRecomendaciones(recs) {
+  const el = document.getElementById('recomendaciones-lista');
+  if (!recs.length) {
+    el.innerHTML = '<li style="color:#6B7280;font-size:13px;padding:8px 0;">Sin recomendaciones activas.</li>';
+    return;
+  }
+  el.innerHTML = recs.map(r => `
+    <li style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:#F9FAFB;border-radius:8px;border:1px solid #F3F4F6;font-size:13px;color:#374151;">
+      ${r}
+    </li>`).join('');
+}
+
+cargarDashboard();
+</script>
+
+<style>
+@media (max-width:900px) {
+  .bp-charts-row { grid-template-columns: 1fr !important; }
+}
+</style>

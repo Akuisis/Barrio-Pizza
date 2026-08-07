@@ -1,13 +1,15 @@
-from fastapi import APIRouter
-from pydantic import BaseModel
-from typing import List, Optional
+"""
+ESTE ARCHIVO ESTÁ DEPRECADO.
 
-router = APIRouter()
+Era un prototipo desconectado de la API. No está registrado en ningún servidor.
 
-@router.get("/summary")
-def get_summary():
-    return {
-        "status": "ok",
-        "message": "Sistema de gestión de órdenes e inventarios de Barrio Pizza operando correctamente.",
-        "sucursales_activas": 4
-    }
+La API activa está en:
+    backend/src/api/dashboard.py   (endpoint /api/dashboard-data)
+
+Para iniciar el backend correcto:
+    cd backend
+    uvicorn main:app --reload --port 8000
+"""
+raise ImportError(
+    "src/api/dashboard.py está deprecado. Usa backend/src/api/dashboard.py"
+)

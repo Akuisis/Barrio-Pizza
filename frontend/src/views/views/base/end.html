@@ -1,0 +1,32 @@
+<!-- Scripts globales -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/scripts.js"></script>
+
+<script>
+  // Año en footer
+  (function() {
+    var el = document.getElementById('tw-current-year');
+    if (el) el.textContent = new Date().getFullYear();
+  })();
+
+  // Verificar conexión con la API y actualizar indicador del footer
+  (function() {
+    if (typeof CONFIG === 'undefined') return;
+    var statusEl = document.getElementById('footer-status');
+    fetch(CONFIG.API_URL + '/')
+      .then(function(r) {
+        if (statusEl && r.ok) {
+          statusEl.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:#16A34A;display:inline-block;"></span> API conectada';
+        }
+      })
+      .catch(function() {
+        if (statusEl) {
+          statusEl.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:#DC2626;display:inline-block;"></span> API desconectada';
+        }
+      });
+  })();
+</script>
+
+</body>
+</html>

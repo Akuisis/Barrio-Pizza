@@ -1,0 +1,210 @@
+@include('./views/base/start.html')
+
+<div class="min-h-screen flex flex-row">
+  @include('./views/base/sidebar.html')
+
+  <div class="bg-gray-100 flex-1 p-6 md:mt-16 ml-4">
+    <h1 class="text-2xl font-bold mb-6 ml-4 text-gray-800">Análisis de Compras</h1>
+
+    <!-- Resumen Ejecutivo -->
+    <div class="card p-6 bg-white shadow-sm rounded-lg mb-6 ml-4 border-l-4 border-teal-500">
+        <h2 class="text-lg font-bold text-gray-700 mb-2">Resumen Ejecutivo</h2>
+        <p id="resumen-ejecutivo" class="text-sm text-gray-600 leading-relaxed italic">Analizando datos...</p>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 ml-4">
+        <div class="card p-6 bg-white shadow-sm rounded-lg">
+            <h2 class="text-md font-bold text-gray-700 mb-2">Estimación para la próxima semana basada en historial</h2>
+            <p class="text-xs text-gray-500 mb-4">La predicción utiliza una media ponderada que prioriza las últimas semanas para capturar tendencias recientes.</p>
+            <div style="height: 250px;"><canvas id="chartPrediccion"></canvas></div>
+            <p class="mt-4 text-xs text-gray-600 bg-gray-50 p-2 rounded border-l-2 border-teal-500">
+                <strong>Nota:</strong> Si la predicción difiere del histórico, es debido a cambios en la tendencia de consumo de las últimas semanas.
+            </p>
+        </div>
+        <div class="card p-6 bg-white shadow-sm rounded-lg">
+            <h2 class="text-md font-bold text-gray-700 mb-4">Comparativa: Pedido vs Recomendado</h2>
+            <div style="height: 400px;"><canvas id="chartComparativa"></canvas></div>
+            <p class="mt-4 text-xs text-gray-500 italic">Las barras muestran el contraste entre lo solicitado por la sucursal y la cantidad recomendada por el sistema.</p>
+        </div>
+    </div>
+
+    <!-- Tendencias y Ranking -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 ml-4">
+        <div class="card p-6 bg-white shadow-sm rounded-lg">
+            <h2 class="text-md font-bold text-gray-700 mb-4">Tendencias de Ingredientes</h2>
+            <p class="text-xs text-gray-400 mb-3">Variación semana 5 → semana 6 (datos reales)</p>
+            <div id="tendencias-container" class="space-y-3"></div>
+        </div>
+        <div class="card p-6 bg-white shadow-sm rounded-lg">
+            <h2 class="text-md font-bold text-gray-700 mb-4">Consumo Proyectado por Sucursal</h2>
+            <div style="height: 200px;"><canvas id="chartRankingSucursales"></canvas></div>
+        </div>
+    </div>
+    
+    <!-- Recomendaciones Inteligentes -->
+    <div class="card p-6 bg-white shadow-sm rounded-lg mb-6 ml-4">
+        <h2 class="text-md font-bold text-gray-700 mb-4">Recomendaciones Inteligentes</h2>
+        <ul id="recomendaciones-list" class="list-none text-sm text-gray-700 space-y-2">
+            <!-- Poblado con JS desde datos reales -->
+        </ul>
+    </div>
+    
+    @include('./views/base/footer.html')
+  </div>
+</div>
+
+@include('./views/base/end.html')
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    async function initDashboard() {
+        try {
+            const [resStats, resForecast] = await Promise.all([
+                fetch(`${CONFIG.API_URL}/api/analisis/dashboard-stats`),
+                fetch(`${CONFIG.API_URL}/api/analisis/forecast`),
+            ]);
+
+            if (!resStats.ok) throw new Error(`dashboard-stats: HTTP ${resStats.status}`);
+            if (!resForecast.ok) throw new Error(`forecast: HTTP ${resForecast.status}`);
+
+            const data = await resStats.json();
+            const dataForecast = await resForecast.json();
+
+            // ── 1. Resumen Ejecutivo ──────────────────────────────────────
+            const sucTop = Object.keys(data.ranking_sucursales)[0] || 'N/A';
+            document.getElementById('resumen-ejecutivo').innerText =
+                `Situación actual: Se han analizado ${data.kpis.total_productos} productos. ` +
+                (data.kpis.total_alertas > 0
+                    ? `Se detectaron ${data.kpis.total_alertas} incidencia(s) que requieren revisión.`
+                    : 'La operación se mantiene estable.') +
+                ` La sucursal ${sucTop} presenta la mayor demanda histórica.`;
+
+            // ── 2. Gráfico Predicción (histórico S1-S6 + proyección S7) ──
+            const histData = Object.values(data.tendencia);
+            const lastHistValue = histData[histData.length - 1] || 0;
+            const avgForecast = dataForecast.length > 0
+                ? dataForecast.reduce((acc, i) => acc + (i.proyeccion_semana_7 || 0), 0) / dataForecast.length
+                : lastHistValue;
+
+            new Chart(document.getElementById('chartPrediccion'), {
+                type: 'line',
+                data: {
+                    labels: [...Object.keys(data.tendencia), 'S7 (Proy)'],
+                    datasets: [
+                        {
+                            label: 'Consumo Histórico',
+                            data: histData,
+                            borderColor: '#0D9488',
+                            backgroundColor: 'rgba(13,148,136,0.05)',
+                            fill: true,
+                            tension: 0.3,
+                        },
+                        {
+                            label: 'Predicción',
+                            data: [...Array(histData.length - 1).fill(null), lastHistValue, avgForecast],
+                            borderColor: '#EF4444',
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.3,
+                            pointRadius: [0, 0, 0, 0, 0, 0, 5],
+                        },
+                    ],
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { beginAtZero: false } },
+                },
+            });
+
+            // ── 3. Comparativa Pedido vs Recomendado ─────────────────────
+            new Chart(document.getElementById('chartComparativa'), {
+                type: 'bar',
+                data: {
+                    labels: dataForecast.map(i => i.ingrediente_id),
+                    datasets: [
+                        {
+                            label: 'Pedido Actual',
+                            data: dataForecast.map(i => parseFloat(i.pedido_unidad_base || 0)),
+                            backgroundColor: '#F59E0B',
+                            barPercentage: 0.8,
+                            categoryPercentage: 0.9,
+                        },
+                        {
+                            label: 'Recomendado',
+                            data: dataForecast.map(i => parseFloat(i.proyeccion_semana_7 || 0)),
+                            backgroundColor: '#0D9488',
+                            barPercentage: 0.8,
+                            categoryPercentage: 0.9,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                },
+            });
+
+            // ── 4. Ranking Sucursales ──────────────────────────────────────
+            new Chart(document.getElementById('chartRankingSucursales'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data.ranking_sucursales),
+                    datasets: [{
+                        label: 'Consumo Histórico',
+                        data: Object.values(data.ranking_sucursales),
+                        backgroundColor: '#5EEAD4',
+                    }],
+                },
+                options: { maintainAspectRatio: false },
+            });
+
+            // ── 5. Tendencias reales (S5 → S6) ───────────────────────────
+            const tendCont = document.getElementById('tendencias-container');
+            const tendencias = data.tendencias_reales || {};
+            // Mostrar solo top 5 ingredientes
+            const topIds = Object.keys(data.top_ingredientes || {}).slice(0, 5);
+
+            if (topIds.length === 0) {
+                tendCont.innerHTML = '<p class="text-sm text-gray-400">Sin datos de tendencia.</p>';
+            } else {
+                topIds.forEach(ingId => {
+                    const t = tendencias[ingId];
+                    if (!t) return;
+                    const icon = t.direccion === 'alza' ? '⬆️' : (t.direccion === 'baja' ? '⬇️' : '➡️');
+                    const colorClass = t.direccion === 'alza'
+                        ? 'text-emerald-600'
+                        : (t.direccion === 'baja' ? 'text-red-500' : 'text-gray-500');
+                    const delta = t.delta >= 0 ? `+${t.delta.toFixed(1)}` : t.delta.toFixed(1);
+                    tendCont.innerHTML += `
+                        <div class="flex items-center text-sm">
+                            <span class="text-base">${icon}</span>
+                            <span class="font-bold ml-2 text-gray-700">${ingId}</span>
+                            <span class="ml-auto ${colorClass} font-medium text-xs">${delta} (S5→S6)</span>
+                        </div>`;
+                });
+            }
+
+            // ── 6. Recomendaciones reales del backend ─────────────────────
+            const recList = document.getElementById('recomendaciones-list');
+            const recomendaciones = data.recomendaciones || [];
+            if (recomendaciones.length === 0) {
+                recList.innerHTML = '<li class="text-gray-400">Sin recomendaciones activas.</li>';
+            } else {
+                recomendaciones.forEach(rec => {
+                    recList.innerHTML += `<li class="flex items-start gap-2 py-1 border-b border-gray-50 last:border-0">${rec}</li>`;
+                });
+            }
+
+        } catch (error) {
+            console.error('Error loading dashboard data:', error);
+            document.getElementById('resumen-ejecutivo').innerText =
+                `Error al cargar los datos: ${error.message}. ` +
+                `Asegúrate de que el backend esté corriendo en ${CONFIG.API_URL}`;
+        }
+    }
+
+    initDashboard();
+</script>
