@@ -47,42 +47,37 @@
     <div class="bp-sidebar-section-title">Principal</div>
 
     <a href="inicio.html" class="bp-nav-item" data-page="inicio">
-      <i class="fad fa-home bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Inicio</span>
-    </a>
-
-    <a href="dashboard.html" class="bp-nav-item" data-page="dashboard">
-      <i class="fad fa-tachometer-alt bp-nav-icon"></i>
-      <span class="bp-sidebar-label">Dashboard</span>
     </a>
 
     <div class="bp-sidebar-section-title" style="margin-top:12px;">Operaciones</div>
 
     <a href="alertas.html" class="bp-nav-item" data-page="alertas">
-      <i class="fad fa-bell bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Alertas</span>
       <span id="sidebar-alertas-count" style="margin-left:auto;background:rgba(200,16,46,0.2);color:#F87171;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;display:none;"></span>
     </a>
 
     <a href="analisis.html" class="bp-nav-item" data-page="analisis">
-      <i class="fad fa-chart-line bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Análisis</span>
     </a>
 
     <a href="proveedores.html" class="bp-nav-item" data-page="proveedores">
-      <i class="fad fa-truck bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Proveedores</span>
     </a>
 
     <a href="ordenes.html" class="bp-nav-item" data-page="ordenes">
-      <i class="fad fa-clipboard-list bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Órdenes de Compra</span>
     </a>
 
     <div class="bp-sidebar-section-title" style="margin-top:12px;">Inteligencia</div>
 
     <a href="ia.html" class="bp-nav-item" data-page="ia">
-      <i class="fad fa-robot bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Chat IA</span>
     </a>
 
@@ -90,8 +85,8 @@
 
   <!-- Footer -->
   <div class="bp-sidebar-footer">
-    <a href="#" class="bp-nav-item" style="font-size:12px;">
-      <i class="fad fa-cog bp-nav-icon"></i>
+    <a href="configuracion.html" class="bp-nav-item" data-page="configuracion" style="font-size:12px;">
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Configuración</span>
     </a>
     <div style="padding:8px 10px;display:flex;align-items:center;gap:8px;margin-top:4px;">
@@ -106,6 +101,26 @@
   </div>
 
 </aside>
+
+<style>
+.bp-nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  flex-shrink: 0;
+  display: inline-block;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.bp-nav-item:hover .bp-nav-dot {
+  background: rgba(255,255,255,0.6);
+}
+.bp-nav-item.active .bp-nav-dot {
+  background: #C8102E;
+  box-shadow: 0 0 0 3px rgba(200,16,46,0.25);
+  transform: scale(1.15);
+}
+</style>
 
 <script>
 // ── Marcar página activa ──────────────────────────────────────

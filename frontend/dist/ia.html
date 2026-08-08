@@ -45,42 +45,37 @@
     <div class="bp-sidebar-section-title">Principal</div>
 
     <a href="inicio.html" class="bp-nav-item" data-page="inicio">
-      <i class="fad fa-home bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Inicio</span>
-    </a>
-
-    <a href="dashboard.html" class="bp-nav-item" data-page="dashboard">
-      <i class="fad fa-tachometer-alt bp-nav-icon"></i>
-      <span class="bp-sidebar-label">Dashboard</span>
     </a>
 
     <div class="bp-sidebar-section-title" style="margin-top:12px;">Operaciones</div>
 
     <a href="alertas.html" class="bp-nav-item" data-page="alertas">
-      <i class="fad fa-bell bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Alertas</span>
       <span id="sidebar-alertas-count" style="margin-left:auto;background:rgba(200,16,46,0.2);color:#F87171;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;display:none;"></span>
     </a>
 
     <a href="analisis.html" class="bp-nav-item" data-page="analisis">
-      <i class="fad fa-chart-line bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Análisis</span>
     </a>
 
     <a href="proveedores.html" class="bp-nav-item" data-page="proveedores">
-      <i class="fad fa-truck bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Proveedores</span>
     </a>
 
     <a href="ordenes.html" class="bp-nav-item" data-page="ordenes">
-      <i class="fad fa-clipboard-list bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Órdenes de Compra</span>
     </a>
 
     <div class="bp-sidebar-section-title" style="margin-top:12px;">Inteligencia</div>
 
     <a href="ia.html" class="bp-nav-item" data-page="ia">
-      <i class="fad fa-robot bp-nav-icon"></i>
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Chat IA</span>
     </a>
 
@@ -88,8 +83,8 @@
 
   <!-- Footer -->
   <div class="bp-sidebar-footer">
-    <a href="#" class="bp-nav-item" style="font-size:12px;">
-      <i class="fad fa-cog bp-nav-icon"></i>
+    <a href="configuracion.html" class="bp-nav-item" data-page="configuracion" style="font-size:12px;">
+      <span class="bp-nav-dot"></span>
       <span class="bp-sidebar-label">Configuración</span>
     </a>
     <div style="padding:8px 10px;display:flex;align-items:center;gap:8px;margin-top:4px;">
@@ -104,6 +99,26 @@
   </div>
 
 </aside>
+
+<style>
+.bp-nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  flex-shrink: 0;
+  display: inline-block;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.bp-nav-item:hover .bp-nav-dot {
+  background: rgba(255,255,255,0.6);
+}
+.bp-nav-item.active .bp-nav-dot {
+  background: #C8102E;
+  box-shadow: 0 0 0 3px rgba(200,16,46,0.25);
+  transform: scale(1.15);
+}
+</style>
 
 <script>
 // ── Marcar página activa ──────────────────────────────────────
@@ -270,7 +285,8 @@ const SUGERENCIAS = [
   { texto:'📈 Tendencias de consumo',            pregunta:'¿Qué ingredientes están aumentando o bajando su consumo?' },
 ];
 
-const SALUDOS = ['hola','buenos días','buenas tardes','buenas noches','hey','hi','qué tal','buen día'];
+const SALUDOS = ['hola','buenos días','buenas tardes','buenas noches','buenas','hey','hi','qué tal','buen día','saludos'];
+const AGRADECIMIENTOS = ['gracias','muchas gracias','te lo agradezco','agradecido','agradecida','thanks','thank you','chevere gracias','excelente gracias','perfecto gracias','ok gracias','genial gracias'];
 
 let historial = [];
 
@@ -371,6 +387,14 @@ async function enviarMensaje() {
     return;
   }
 
+  // Detectar agradecimiento
+  const esAg = AGRADECIMIENTOS.some(a => texto.toLowerCase().trim() === a || texto.toLowerCase().includes(a));
+  if (esAg) {
+    await new Promise(r => setTimeout(r, 300));
+    agregarMensajeAsistente('Con gusto, estoy aquí para ayudarte.');
+    return;
+  }
+
   const loadingId = agregarCargando();
   document.getElementById('btn-enviar').disabled = true;
 
@@ -383,7 +407,14 @@ async function enviarMensaje() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     quitarCargando(loadingId);
-    agregarMensajeAsistente(data.respuesta || 'Sin respuesta del servidor.');
+
+    const respuesta = data.respuesta || 'Sin respuesta del servidor.';
+
+    if (respuesta.trim() === '__OPCIONES__') {
+      agregarMensajeConOpciones();
+    } else {
+      agregarMensajeAsistente(respuesta);
+    }
   } catch(e) {
     quitarCargando(loadingId);
     agregarMensajeAsistente(`⚠️ **Error de conexión:** ${e.message}\n\nAsegúrate de que el backend esté corriendo en \`${CONFIG.API_URL}\`.`);
@@ -393,6 +424,45 @@ async function enviarMensaje() {
 }
 
 // ── Renderizar mensajes ──────────────────────────────────────────
+
+const OPCIONES_MENU = [
+  { texto: '📈 Predicción de consumo',        pregunta: '¿Cómo viene el consumo para la próxima semana?' },
+  { texto: '📦 Inventario',                   pregunta: '¿Cuál es el estado del inventario actual?' },
+  { texto: '🔴 Alertas',                      pregunta: '¿Cuáles son las alertas más importantes esta semana?' },
+  { texto: '🛒 Pedidos',                      pregunta: '¿Cómo están los pedidos esta semana?' },
+  { texto: '📊 Tendencias',                   pregunta: '¿Qué ingredientes están aumentando o bajando su consumo?' },
+  { texto: '🏪 Análisis por sucursal',         pregunta: '¿Qué sucursal necesita más atención esta semana?' },
+  { texto: '💡 Recomendaciones',              pregunta: '¿Qué me recomiendas comprar esta semana?' },
+];
+
+function agregarMensajeConOpciones() {
+  historial.push({ role:'assistant', content: 'Disculpe, no pude entender su pregunta. Aquí tienes las opciones disponibles.' });
+  const cont = document.getElementById('chat-mensajes');
+  const div  = document.createElement('div');
+  div.style.cssText = 'display:flex;gap:10px;align-items:flex-start;';
+
+  const botones = OPCIONES_MENU.map(op => `
+    <button onclick="preguntar('${op.pregunta.replace(/'/g, "\\'")}')"
+      style="background:#fff;border:1px solid #E5E7EB;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:500;color:#374151;cursor:pointer;transition:all 0.15s;text-align:left;white-space:nowrap;"
+      onmouseover="this.style.borderColor='#C8102E';this.style.color='#C8102E';this.style.background='#FEF2F2';"
+      onmouseout="this.style.borderColor='#E5E7EB';this.style.color='#374151';this.style.background='#fff';">
+      ${op.texto}
+    </button>`).join('');
+
+  div.innerHTML = `
+    <div style="width:32px;height:32px;border-radius:50%;background:rgba(200,16,46,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+      <i class="fad fa-robot" style="font-size:14px;color:#C8102E;"></i>
+    </div>
+    <div style="max-width:85%;background:#fff;border:1px solid #F3F4F6;border-radius:2px 12px 12px 12px;padding:14px 16px;font-size:13px;line-height:1.7;color:#374151;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+      <p style="margin:0 0 12px;color:#374151;">Disculpe, no pude entender su pregunta. Puedo ayudarte con:</p>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        ${botones}
+      </div>
+    </div>`;
+  cont.appendChild(div);
+  cont.scrollTop = cont.scrollHeight;
+}
+
 function agregarMensajeUsuario(texto) {
   historial.push({ role:'user', content: texto });
   const cont = document.getElementById('chat-mensajes');

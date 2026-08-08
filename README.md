@@ -5,14 +5,6 @@
 
 ---
 
-## 📋 Descripción
-
-Barrio Pizza es una cadena de pizzerías en Panamá con múltiples sucursales. Cada semana, la gerente de compras debe revisar manualmente las órdenes de cada sucursal, cruzarlas con el inventario actual y el consumo histórico, detectar quiebres de stock o excesos, y coordinar con proveedores.
-
-Este sistema automatiza ese proceso completo.
-
----
-
 ## 🚀 Demo rápido
 
 ```bash
@@ -27,14 +19,32 @@ npm run dev
 
 Abrir en el browser: **http://localhost:8080/inicio.html**
 
+> Documentación interactiva de la API: **http://localhost:8000/docs**
+
+---
+
+## 📋 Descripción del proyecto
+
+Barrio Pizza es una cadena de pizzerías en Panamá. Cada semana, cada sucursal arma su orden de compra de insumos. El problema: a veces piden de más (capital inmovilizado, riesgo de vencimiento) y a veces de menos (quiebre de stock en pleno servicio). Hoy ese proceso se revisa manualmente, lo que consume tiempo y genera errores.
+
+Este sistema automatiza la revisión completa:
+
+1. **Proyecta el consumo** de la próxima semana usando historial de 6 semanas.
+2. **Calcula la necesidad real** = consumo proyectado − inventario actual.
+3. **Compara con la orden** y genera alertas claras y accionables.
+4. **Organiza los pedidos por proveedor** para enviarles directamente.
+5. **Permite editar las órdenes** desde la misma interfaz.
+6. **Responde preguntas en lenguaje natural** sobre el estado de las compras.
+
 ---
 
 ## 🏗️ Arquitectura
 
 ```
 barrio-pizza/
-├── backend/                    # API REST — FastAPI (Python 3.14)
-│   ├── main.py                 # Punto de entrada único
+├── backend/                    # API REST — FastAPI (Python)
+│   ├── main.py                 # Punto de entrada, CORS, routers
+│   ├── datos/                  # CSVs de datos operativos
 │   └── src/
 │       ├── api/
 │       │   ├── dashboard.py    # GET /api/dashboard-data
@@ -55,9 +65,8 @@ barrio-pizza/
 │   └── src/
 │       ├── views/
 │       │   ├── inicio.html     # Landing con KPIs en tiempo real
-│       │   ├── dashboard.html  # Vista principal con gráficas
-│       │   ├── alertas.html    # Tarjetas de alertas con filtros
-│       │   ├── analisis.html   # Análisis y proyecciones
+│       │   ├── alertas.html    # Tarjetas de alertas con filtros y panel de detalle
+│       │   ├── analisis.html   # Proyecciones, tendencias, comparativas y anomalías
 │       │   ├── proveedores.html# Órdenes agrupadas por proveedor
 │       │   ├── ordenes.html    # Editor de órdenes + upload CSV
 │       │   └── ia.html         # Chat con asistente IA
@@ -73,25 +82,49 @@ barrio-pizza/
 
 ---
 
-## ⚙️ Tecnologías
+## 🛠️ Instalación
+
+### Requisitos
+
+- Python 3.11+
+- Node.js 18+
+- npm
 
 ### Backend
-| Tecnología | Versión | Uso |
-|---|---|---|
-| Python | 3.14 | Lenguaje principal |
-| FastAPI | 0.141+ | API REST |
-| Uvicorn | 0.52+ | Servidor ASGI |
-| Pandas | 3.0+ | Procesamiento de datos |
-| NumPy | 2.5+ | Cálculos estadísticos |
-| Pydantic | 2.x | Validación de schemas |
+
+```bash
+cd backend
+
+# Opción A — con uv (recomendado, más rápido)
+uv sync
+
+# Opción B — con pip
+pip install -r requirements.txt
+
+# Iniciar servidor
+uvicorn main:app --reload --port 8000
+```
 
 ### Frontend
-| Tecnología | Versión | Uso |
-|---|---|---|
-| Tailwind CSS | 3.x | Estilos utilitarios |
-| Chart.js | 4.4 | Gráficas interactivas |
-| Gulp | 4.x | Build system |
-| Inter (Google Fonts) | — | Tipografía |
+
+```bash
+cd frontend
+npm install
+npm run dev        # Desarrollo con live reload → http://localhost:8080
+npm run build      # Build optimizado para producción en /build
+```
+
+### IA con API key (opcional)
+
+Crear archivo `backend/.env`:
+
+```env
+OPENAI_API_KEY=sk-...
+# o
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Sin API key el sistema funciona completamente con el motor analítico local incorporado. No es necesario ningún servicio externo para que todo funcione.
 
 ---
 
@@ -106,58 +139,65 @@ El sistema trabaja con 4 archivos CSV ubicados en `backend/datos/`:
 | `inventario_actual.csv` | Stock actual por sucursal | `sucursal`, `ingrediente_id`, `stock_actual_unidad_base` |
 | `orden_compra_semana.csv` | Orden de compra semanal | `sucursal`, `ingrediente_id`, `cantidad_formatos` |
 
+> **Nota sobre unidades:** el consumo y el inventario están en unidad base (kg, L, unidades). Las órdenes están en formatos de compra (ej. "sacos de 25 kg"). La conversión se hace automáticamente usando `unidad_base_por_formato`.
+
 ---
 
 ## 🔬 Algoritmos principales
 
-### 1. Proyección de consumo (`projector.py`)
-Promedio ponderado con mayor peso en semanas recientes y detección automática de outliers (±2σ):
+### 1. Proyección de consumo — `projector.py`
+
+Promedio ponderado con mayor peso en semanas recientes. Las semanas atípicas (consumo fuera de ±2σ) se excluyen automáticamente antes de calcular:
 
 ```
-S1→peso 1, S2→peso 2, S3→peso 3, S4→peso 4, S5→peso 5, S6→peso 6
+Pesos: S1→1, S2→2, S3→3, S4→4, S5→5, S6→6
+
 Forecast = Σ(consumo_i × peso_i) / Σ(peso_i)
 ```
 
-### 2. Motor de alertas (`alerts.py`)
-Compara la orden de compra contra la necesidad proyectada:
+Esto captura tendencias de crecimiento y no se distorsiona por semanas atípicas (eventos especiales, fallas de reporte, etc.).
+
+### 2. Motor de alertas — `alerts.py`
+
+Compara la orden de compra contra la necesidad proyectada. Los insumos solo se compran en formatos completos, por lo que un excedente menor a 1 formato es redondeo normal, no una alerta:
 
 ```
-necesidad_real     = max(0, consumo_proyectado - stock_actual)
+necesidad_real     = max(0, consumo_proyectado − stock_actual)
 necesidad_formatos = ceil(necesidad_real / unidad_base_por_formato)
-diferencia         = orden_formatos - necesidad_formatos
+diferencia         = orden_formatos − necesidad_formatos
 
-QUIEBRE    → diferencia < 0
-NO_PEDIDO  → necesidad > 0 pero no aparece en la orden
-EXCESO     → diferencia > 1 formato
+QUIEBRE    → diferencia < 0          (pide menos de lo necesario)
+NO_PEDIDO  → necesidad > 0 y no está en la orden
+EXCESO     → diferencia > 1 formato  (pide más de lo necesario)
 ```
 
-### 3. Detección de anomalías (`anomalias.py`)
-Z-score inter-sucursal por ingrediente:
+### 3. Detección de anomalías — `anomalias.py`
+
+Z-score inter-sucursal: compara el pedido de cada sucursal contra el promedio de todas las sucursales para el mismo ingrediente. Detecta cuando una sucursal pide significativamente más o menos que sus pares:
 
 ```
-z = (x_sucursal - media_todas) / std_todas
+z = (x_sucursal − media_todas) / std_todas
 |z| > 1.8 → anomalía (ANOM_ALTO o ANOM_BAJO)
 ```
 
-### 4. Motor de IA local (`ai_chat.py`)
-Sin API key: analiza DataFrames reales y responde con estructura:
-`Hallazgo → Datos → Impacto → Recomendación`
+### 4. Motor de IA local — `ai_chat.py`
 
-Con API key: usa GPT-4o-mini (OpenAI) o Claude Haiku (Anthropic).
+Sin API key: analiza los DataFrames reales (alertas, consumo, inventario, órdenes) y responde directamente desde los datos. Nunca inventa información.
+
+Con API key: usa GPT-4o-mini (OpenAI) o Claude Haiku (Anthropic) con el contexto real del sistema inyectado en el prompt.
 
 ---
 
-## 🖥️ Páginas del dashboard
+## 🖥️ Páginas del sistema
 
-| Página | URL | Descripción |
+| Página | URL | Función |
 |---|---|---|
-| Inicio | `/inicio.html` | Landing con KPIs, estado del sistema y accesos rápidos |
-| Dashboard | `/dashboard.html` | Resumen ejecutivo, gráficas y alertas críticas |
-| Alertas | `/alertas.html` | Tarjetas explicativas con filtros y panel de detalle |
-| Análisis | `/analisis.html` | Proyecciones, tendencias, anomalías y comparativas |
-| Proveedores | `/proveedores.html` | Órdenes agrupadas por proveedor con diferencia vs recomendado |
-| Órdenes | `/ordenes.html` | Editor inline, upload CSV, guardar y exportar |
-| Chat IA | `/ia.html` | Asistente de compras en lenguaje natural |
+| Inicio | `/inicio.html` | Resumen ejecutivo: KPIs, estado general y accesos rápidos |
+| Alertas | `/alertas.html` | Tarjetas de alertas con nivel de riesgo, acción sugerida y filtros |
+| Análisis | `/analisis.html` | Proyecciones S7, tendencias, comparativa pedido vs recomendado, anomalías |
+| Proveedores | `/proveedores.html` | Órdenes agrupadas por proveedor listas para enviar |
+| Órdenes | `/ordenes.html` | Editor inline de cantidades, upload CSV y exportar orden corregida |
+| Chat IA | `/ia.html` | Asistente en lenguaje natural conectado a los datos reales |
 
 ---
 
@@ -175,125 +215,87 @@ GET  /api/gestion/ordenes-por-proveedor   → Orden agrupada por proveedor
 POST /api/ia/chat                         → Chat con asistente IA
 ```
 
-Documentación interactiva disponible en: **http://localhost:8000/docs**
-
 ---
 
-## 🛠️ Instalación
-
-### Requisitos
-- Python 3.14+
-- Node.js 18+
-- npm
+## ⚙️ Tecnologías
 
 ### Backend
-
-```bash
-cd backend
-
-# Opción A — con uv (recomendado)
-uv sync
-
-# Opción B — con pip
-pip install -r requirements.txt
-
-# Iniciar servidor
-uvicorn main:app --reload --port 8000
-```
+| Tecnología | Uso |
+|---|---|
+| Python 3.11+ | Lenguaje principal |
+| FastAPI | API REST |
+| Uvicorn | Servidor ASGI |
+| Pandas | Procesamiento de datos |
+| NumPy | Cálculos estadísticos |
+| Pydantic v2 | Validación de schemas |
 
 ### Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev        # Desarrollo con live reload en localhost:8080
-npm run build      # Build optimizado para producción en /build
-```
-
-### IA con API key (opcional)
-
-Crear archivo `backend/.env`:
-
-```env
-OPENAI_API_KEY=sk-...
-# o
-ANTHROPIC_API_KEY=sk-ant-...
-```
-
-Sin API key el sistema funciona completamente con el motor analítico local.
+| Tecnología | Uso |
+|---|---|
+| Tailwind CSS 3 | Estilos utilitarios |
+| Chart.js 4 | Gráficas interactivas |
+| Gulp 4 | Build system |
+| marked.js | Renderizado de Markdown en el chat IA |
 
 ---
 
-## 🎨 Design System
+## 📌 Supuestos del diseño
 
-Paleta corporativa definida en `frontend/src/css/bp-theme.sass`:
+1. **Unidad de pedido mínima es el formato completo.** No existe medio saco ni media caja. Un excedente de menos de 1 formato es redondeo normal y no genera alerta de EXCESO.
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--bp-red` | `#C8102E` | Color corporativo principal |
-| `--bp-green` | `#16A34A` | Estado OK / positivo |
-| `--bp-yellow` | `#D97706` | Advertencia / exceso |
-| `--bp-orange` | `#EA580C` | No pedido |
-| `--bp-red-alert` | `#DC2626` | Quiebre / crítico |
-| `--bp-sidebar-bg` | `#111827` | Sidebar oscuro |
-| `--bp-bg` | `#F8F9FB` | Fondo general |
+2. **El historial de 6 semanas es suficiente** para proyectar la semana 7. Con más semanas, el algoritmo de promedio ponderado mejoraría naturalmente.
 
----
+3. **El inventario actual ya descuenta lo consumido hasta hoy.** El sistema no gestiona consumo intrasemanal; asume que el stock reportado en `inventario_actual.csv` es el stock disponible al inicio de la semana próxima.
 
-## 📁 Estructura de CSVs
+4. **Las órdenes están en formatos, no en unidad base.** El sistema convierte internamente para los cálculos usando `unidad_base_por_formato` del catálogo.
 
-### ingredientes.csv
-```csv
-ingrediente_id,nombre,proveedor,unidad_base,formato_compra,unidad_base_por_formato,es_perecedero
-harina,Harina 00,Molinos Central,kg,Saco 25 kg,25,No
-mozzarella,Mozzarella,Distrib. Bella Italia,kg,Caja 10 kg,10,Si
-```
+5. **Las sucursales son independientes.** El análisis de alertas se hace por sucursal. Las anomalías inter-sucursal son informativas, no generan alertas de acción inmediata.
 
-### consumo_historico.csv
-```csv
-sucursal,ingrediente_id,semana,consumo_unidad_base
-Brisas del Golf,harina,S1,294
-Brisas del Golf,harina,S2,297
-```
-
-### inventario_actual.csv
-```csv
-sucursal,ingrediente_id,stock_actual_unidad_base
-Brisas del Golf,harina,150
-```
-
-### orden_compra_semana.csv
-```csv
-sucursal,ingrediente_id,cantidad_formatos
-Brisas del Golf,harina,12
-```
+6. **El asistente IA local no inventa datos.** Si no encuentra información para responder una pregunta, lo indica explícitamente y ofrece opciones disponibles.
 
 ---
 
-## 🔒 Consideraciones de seguridad
+## 🤖 Cómo usé IA para resolver este reto
 
-- CORS restringido a `localhost:8080` y `localhost:5500` en desarrollo
-- Ajustar `allow_origins` en `backend/main.py` antes de desplegar a producción
-- Las API keys nunca se incluyen en el repositorio (usar `.env` en `.gitignore`)
+Usé **Kiro (Claude)** como agente de desarrollo a lo largo de todo el proyecto. El proceso fue iterativo y colaborativo:
+
+- **Arquitectura inicial:** le di los CSVs y el enunciado del reto. El agente propuso la estructura de carpetas, los módulos del backend y el flujo de datos antes de escribir una sola línea de código.
+
+- **Algoritmos:** el promedio ponderado con detección de outliers, la lógica de alertas y el z-score inter-sucursal los discutí con el agente antes de implementarlos. Ajusté los umbrales (±2σ para outliers, >1 formato para EXCESO, z>1.8 para anomalías) basándome en el razonamiento que generó.
+
+- **Frontend:** generé las vistas completas describiendo qué quería mostrar en cada página. El agente escribió el HTML/CSS/JS y yo revisé la lógica de negocio.
+
+- **Motor de IA local:** le pedí que construyera un sistema que analizara los DataFrames reales sin inventar nada. El clasificador de intenciones, los bloques de keywords y las funciones de análisis los generó el agente y los ajusté iterativamente para cubrir más variantes de lenguaje natural.
+
+- **Iteración de UX:** reorganicé la navegación (eliminar Dashboard redundante, separar alertas de análisis, rediseñar el Inicio) en conversación directa con el agente, quien ejecutó los cambios sin romper la funcionalidad existente.
+
+- **Debugging:** cuando algo no funcionaba correctamente, pegaba el error o describía el comportamiento inesperado y el agente diagnosticaba y corregía.
+
+La IA aceleró el desarrollo de forma significativa, especialmente en las partes repetitivas (generar tarjetas, endpoints similares, funciones de renderizado). Las decisiones de negocio (qué alertar, qué umbral usar, qué mostrar primero) las tomé yo.
+
+---
+
+## 🔒 Seguridad
+
+- CORS restringido a `localhost:8080` y `localhost:5500` en desarrollo.
+- Ajustar `allow_origins` en `backend/main.py` antes de desplegar a producción.
+- Las API keys nunca se incluyen en el repositorio (usar `.env`, que está en `.gitignore`).
 
 ---
 
 ## 🤝 Cómo conectar esto a Odoo en producción
 
-Esta es la pregunta clave si el sistema necesita escalar a una operación real con ERP.
-
 ### ¿Por qué Odoo?
 
-Odoo tiene módulos nativos de **Inventory**, **Purchase** y **Manufacturing** que manejan exactamente los datos que este sistema analiza: stock, órdenes de compra, proveedores y productos. La conexión natural sería usar Odoo como fuente de verdad y este sistema como capa de análisis e inteligencia encima.
+Odoo tiene módulos nativos de **Inventory**, **Purchase** y **Manufacturing** que manejan exactamente los datos que este sistema analiza: stock, órdenes de compra, proveedores y productos. La conexión natural es usar Odoo como fuente de verdad y este sistema como capa de análisis e inteligencia encima.
 
 ### Estrategia de integración
 
-**Opción 1 — Integración vía API REST de Odoo (recomendada)**
+**Opción 1 — API de Odoo (recomendada para producción)**
 
-Odoo expone una API JSON-RPC y XML-RPC. Se reemplazaría la lectura de CSVs por llamadas directas a Odoo:
+Odoo expone una API XML-RPC. Se reemplaza la lectura de CSVs en `data_loader.py` por llamadas directas:
 
 ```python
-# Reemplazar data_loader.py para leer desde Odoo
 import xmlrpc.client
 
 url    = "https://mi-odoo.barrio-pizza.com"
@@ -301,14 +303,14 @@ db     = "barrio_pizza_prod"
 uid    = xmlrpc.client.ServerProxy(f"{url}/xmlrpc/2/common").authenticate(db, user, password, {})
 models = xmlrpc.client.ServerProxy(f"{url}/xmlrpc/2/object")
 
-# Leer stock actual (reemplaza inventario_actual.csv)
+# Stock actual → reemplaza inventario_actual.csv
 stock = models.execute_kw(db, uid, password,
     "stock.quant", "search_read",
     [[["location_id.usage", "=", "internal"]]],
     {"fields": ["product_id", "quantity", "location_id"]}
 )
 
-# Leer órdenes de compra (reemplaza orden_compra_semana.csv)
+# Órdenes de compra → reemplaza orden_compra_semana.csv
 ordenes = models.execute_kw(db, uid, password,
     "purchase.order.line", "search_read",
     [[["order_id.state", "in", ["draft", "sent"]]]],
@@ -316,23 +318,23 @@ ordenes = models.execute_kw(db, uid, password,
 )
 ```
 
-El `data_loader.py` se convertiría en un adaptador que normaliza los datos de Odoo al mismo esquema de DataFrames que ya usa el sistema. **El resto del backend no cambiaría.**
+`data_loader.py` se convierte en un adaptador que normaliza los datos de Odoo al mismo esquema de DataFrames. **El resto del backend no cambia.**
 
-**Opción 2 — Exportación programada desde Odoo**
+**Opción 2 — Exportación programada**
 
-Si no se quiere una integración en tiempo real, Odoo puede programar exportaciones automáticas de los 4 CSVs a una carpeta compartida (S3, servidor, etc.) que este sistema lee. Menos acoplamiento, más simple de mantener.
+Odoo exporta automáticamente los 4 CSVs a una carpeta compartida (S3, servidor) en un horario definido. Este sistema los lee desde ahí. Menor acoplamiento, más simple de mantener.
 
-**Opción 3 — Webhooks de Odoo**
+**Opción 3 — Webhooks**
 
-Odoo soporta webhooks en eventos clave (nueva orden de compra, actualización de stock). Se configuraría un webhook que llama a un endpoint del backend para invalidar el caché y recalcular las alertas en tiempo real cuando hay cambios.
+Odoo lanza un webhook cuando se crea o actualiza una orden de compra o cuando cambia el stock. El backend invalida el caché y recalcula alertas en tiempo real.
 
-### Lo que habría que modificar
+### Lo que cambiaría
 
-| Componente | Cambio necesario |
+| Componente | Cambio |
 |---|---|
 | `data_loader.py` | Reemplazar lectura CSV por llamadas a API de Odoo |
 | `main.py` | Agregar credenciales Odoo como variables de entorno |
-| `ordenes.html` | El botón "Exportar CSV" se convertiría en "Confirmar en Odoo" via API |
+| `ordenes.html` | El botón "Exportar CSV" se convierte en "Confirmar en Odoo" |
 | Base de datos | Agregar PostgreSQL para historial de cambios y auditoría |
 | Autenticación | Integrar con el sistema de usuarios de Odoo (OAuth2) |
 
@@ -340,7 +342,7 @@ Odoo soporta webhooks en eventos clave (nueva orden de compra, actualización de
 
 Todo el motor de análisis (`projector.py`, `alerts.py`, `anomalias.py`, `ai_chat.py`) y todo el frontend funcionarían exactamente igual. La arquitectura está diseñada para que la fuente de datos sea intercambiable sin tocar la lógica de negocio.
 
-### Infraestructura sugerida para producción
+### Infraestructura sugerida
 
 ```
 Odoo (ERP)
@@ -351,8 +353,8 @@ Frontend (CDN)   →  Usuarios autenticados via Odoo OAuth
 ```
 
 - **Backend:** contenedor Docker en Railway, Render o AWS ECS
-- **Frontend:** Netlify o Vercel (archivos estáticos compilados con `npm run build`)
-- **Odoo:** instancia cloud en Odoo.sh o self-hosted en VPS
+- **Frontend:** Netlify o Vercel (archivos estáticos con `npm run build`)
+- **Odoo:** Odoo.sh o self-hosted en VPS
 
 ---
 
@@ -363,4 +365,4 @@ Sistema diseñado para ser mantenible, escalable y extensible sin reescribir la 
 
 ---
 
-*Barrio Pizza · Sistema Inteligente de Gestión de Compras*
+*Barrio Pizza · Sistema Inteligente de Gestión de Compras · Panamá*

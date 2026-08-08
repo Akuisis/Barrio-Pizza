@@ -1,0 +1,300 @@
+@include('./views/base/start.html')
+
+<div class="bp-layout">
+  @include('./views/base/sidebar.html')
+
+  <main id="bp-main" class="bp-main">
+
+    <!-- Header -->
+    <div class="bp-page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 class="bp-page-title">Configuración</h1>
+        <p class="bp-page-subtitle">Preferencias del sistema — Barrio Pizza</p>
+      </div>
+      <button onclick="guardarConfiguracion()" id="btn-guardar"
+        style="background:#C8102E;color:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background 0.15s;"
+        onmouseover="this.style.background='#A00D24'" onmouseout="this.style.background='#C8102E'">
+        <i class="fas fa-save" style="font-size:11px;"></i> Guardar cambios
+      </button>
+    </div>
+
+    <!-- Toast notificación -->
+    <div id="toast-config" style="display:none;position:fixed;bottom:24px;right:24px;background:#111827;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,0.2);display:none;align-items:center;gap:8px;">
+      <i class="fas fa-check-circle" style="color:#16A34A;"></i>
+      <span>Configuración guardada</span>
+    </div>
+
+    <div style="max-width:680px;display:flex;flex-direction:column;gap:20px;">
+
+      <!-- Sección: Preferencias del asistente IA -->
+      <div class="bp-card-lg">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+          <div style="width:36px;height:36px;background:#F5F3FF;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="fad fa-robot" style="color:#7C3AED;font-size:16px;"></i>
+          </div>
+          <div>
+            <div class="bp-section-title" style="margin-bottom:0;">Preferencias del Asistente IA</div>
+            <div class="bp-section-desc" style="margin-bottom:0;">Controla el comportamiento del chat inteligente</div>
+          </div>
+        </div>
+
+        <!-- Toggle: Sugerencias de preguntas -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #F3F4F6;">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#111827;margin-bottom:2px;">Sugerencias de preguntas</div>
+            <div style="font-size:12px;color:#9CA3AF;">Muestra botones de consulta rápida en el chat IA</div>
+          </div>
+          <label class="bp-toggle">
+            <input type="checkbox" id="toggle-sugerencias" checked>
+            <span class="bp-toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Selector: Nivel de respuesta -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#111827;margin-bottom:2px;">Nivel de respuesta</div>
+            <div style="font-size:12px;color:#9CA3AF;">Define la extensión de las respuestas del asistente</div>
+          </div>
+          <div style="display:flex;gap:0;border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;">
+            <button id="nivel-resumida" onclick="setNivel('resumida')"
+              style="padding:7px 16px;font-size:12px;font-weight:600;border:none;cursor:pointer;background:#111827;color:#fff;transition:all 0.15s;">
+              Resumida
+            </button>
+            <button id="nivel-detallada" onclick="setNivel('detallada')"
+              style="padding:7px 16px;font-size:12px;font-weight:600;border:none;cursor:pointer;background:#fff;color:#6B7280;transition:all 0.15s;border-left:1px solid #E5E7EB;">
+              Detallada
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección: Preferencias de alertas -->
+      <div class="bp-card-lg">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+          <div style="width:36px;height:36px;background:#FEF2F2;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="fad fa-bell" style="color:#DC2626;font-size:16px;"></i>
+          </div>
+          <div>
+            <div class="bp-section-title" style="margin-bottom:0;">Preferencias de Alertas</div>
+            <div class="bp-section-desc" style="margin-bottom:0;">Elige qué tipos de alertas quieres ver</div>
+          </div>
+        </div>
+
+        <!-- Toggle: Alertas de quiebre -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #F3F4F6;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:14px;">🔴</span>
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#111827;margin-bottom:2px;">Alertas de riesgo de quiebre</div>
+              <div style="font-size:12px;color:#9CA3AF;">QUIEBRE y NO_PEDIDO — pedidos insuficientes o faltantes</div>
+            </div>
+          </div>
+          <label class="bp-toggle">
+            <input type="checkbox" id="toggle-quiebre" checked>
+            <span class="bp-toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Toggle: Alertas de sobrepedido -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:14px;">🟡</span>
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#111827;margin-bottom:2px;">Alertas de sobrepedido</div>
+              <div style="font-size:12px;color:#9CA3AF;">EXCESO — cantidades por encima de lo necesario</div>
+            </div>
+          </div>
+          <label class="bp-toggle">
+            <input type="checkbox" id="toggle-exceso" checked>
+            <span class="bp-toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Sección: Información del sistema -->
+      <div class="bp-card-lg">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+          <div style="width:36px;height:36px;background:#F0FDF4;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="fad fa-info-circle" style="color:#16A34A;font-size:16px;"></i>
+          </div>
+          <div>
+            <div class="bp-section-title" style="margin-bottom:0;">Información del Sistema</div>
+            <div class="bp-section-desc" style="margin-bottom:0;">Estado actual del sistema</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:0;">
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #F3F4F6;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <i class="fad fa-robot" style="color:#7C3AED;font-size:13px;width:16px;text-align:center;"></i>
+              <span style="font-size:13px;color:#6B7280;">Estado del asistente IA</span>
+            </div>
+            <span id="estado-ia" style="font-size:12px;font-weight:600;color:#9CA3AF;background:#F3F4F6;padding:3px 10px;border-radius:20px;">Verificando...</span>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #F3F4F6;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <i class="fad fa-database" style="color:#2563EB;font-size:13px;width:16px;text-align:center;"></i>
+              <span style="font-size:13px;color:#6B7280;">Última actualización de datos</span>
+            </div>
+            <span id="ultima-actualizacion" style="font-size:12px;font-weight:600;color:#374151;">—</span>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <i class="fad fa-server" style="color:#16A34A;font-size:13px;width:16px;text-align:center;"></i>
+              <span style="font-size:13px;color:#6B7280;">Backend API</span>
+            </div>
+            <span id="estado-api" style="font-size:12px;font-weight:600;color:#9CA3AF;background:#F3F4F6;padding:3px 10px;border-radius:20px;">Verificando...</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    @include('./views/base/footer.html')
+  </main>
+</div>
+
+@include('./views/base/end.html')
+
+<script>
+// ── Estado del nivel de respuesta ───────────────────────────────
+let nivelActual = 'resumida';
+
+function setNivel(nivel) {
+  nivelActual = nivel;
+  const btnR = document.getElementById('nivel-resumida');
+  const btnD = document.getElementById('nivel-detallada');
+  if (nivel === 'resumida') {
+    btnR.style.background = '#111827'; btnR.style.color = '#fff';
+    btnD.style.background = '#fff';    btnD.style.color = '#6B7280';
+  } else {
+    btnD.style.background = '#111827'; btnD.style.color = '#fff';
+    btnR.style.background = '#fff';    btnR.style.color = '#6B7280';
+  }
+}
+
+// ── Guardar en localStorage ─────────────────────────────────────
+function guardarConfiguracion() {
+  const config = {
+    sugerencias: document.getElementById('toggle-sugerencias').checked,
+    nivelRespuesta: nivelActual,
+    alertasQuiebre: document.getElementById('toggle-quiebre').checked,
+    alertasExceso: document.getElementById('toggle-exceso').checked,
+  };
+  localStorage.setItem('bp_config', JSON.stringify(config));
+  mostrarToast();
+}
+
+function mostrarToast() {
+  const toast = document.getElementById('toast-config');
+  toast.style.display = 'flex';
+  setTimeout(() => { toast.style.display = 'none'; }, 2500);
+}
+
+// ── Cargar configuración guardada ───────────────────────────────
+function cargarConfiguracion() {
+  const raw = localStorage.getItem('bp_config');
+  if (!raw) return;
+  try {
+    const config = JSON.parse(raw);
+    if (config.sugerencias !== undefined)
+      document.getElementById('toggle-sugerencias').checked = config.sugerencias;
+    if (config.nivelRespuesta)
+      setNivel(config.nivelRespuesta);
+    if (config.alertasQuiebre !== undefined)
+      document.getElementById('toggle-quiebre').checked = config.alertasQuiebre;
+    if (config.alertasExceso !== undefined)
+      document.getElementById('toggle-exceso').checked = config.alertasExceso;
+  } catch(e) {}
+}
+
+// ── Información del sistema ─────────────────────────────────────
+async function cargarInfoSistema() {
+  // Estado de la API
+  try {
+    const r = await fetch(`${CONFIG.API_URL}/`);
+    if (r.ok) {
+      document.getElementById('estado-api').textContent = 'Conectada';
+      document.getElementById('estado-api').style.background = '#F0FDF4';
+      document.getElementById('estado-api').style.color = '#16A34A';
+    } else {
+      throw new Error();
+    }
+  } catch {
+    document.getElementById('estado-api').textContent = 'Sin conexión';
+    document.getElementById('estado-api').style.background = '#FEF2F2';
+    document.getElementById('estado-api').style.color = '#DC2626';
+  }
+
+  // Estado del asistente IA
+  try {
+    const r = await fetch(`${CONFIG.API_URL}/api/dashboard-data`);
+    if (r.ok) {
+      // Si responde, el motor local está activo
+      // Detectamos modo por la URL (si hay key configurada el backend la usa)
+      document.getElementById('estado-ia').textContent = 'Modo local activo';
+      document.getElementById('estado-ia').style.background = '#F5F3FF';
+      document.getElementById('estado-ia').style.color = '#7C3AED';
+
+      document.getElementById('ultima-actualizacion').textContent =
+        new Date().toLocaleString('es-PA', {
+          weekday: 'short', day: 'numeric', month: 'short',
+          hour: '2-digit', minute: '2-digit'
+        });
+    }
+  } catch {
+    document.getElementById('estado-ia').textContent = 'Sin datos';
+  }
+}
+
+// ── Init ────────────────────────────────────────────────────────
+cargarConfiguracion();
+cargarInfoSistema();
+</script>
+
+<style>
+/* Toggle switch */
+.bp-toggle {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.bp-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.bp-toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #E5E7EB;
+  border-radius: 24px;
+  transition: background 0.2s;
+}
+.bp-toggle-slider:before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.bp-toggle input:checked + .bp-toggle-slider {
+  background: #C8102E;
+}
+.bp-toggle input:checked + .bp-toggle-slider:before {
+  transform: translateX(20px);
+}
+</style>

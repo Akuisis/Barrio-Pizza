@@ -1,13 +1,11 @@
 /**
  * config.js — Configuración global del frontend de Barrio Pizza.
  *
- * Para cambiar la URL del backend (p.ej. en producción),
- * modifica solo este archivo.
+ * PRODUCCIÓN: reemplaza el valor de API_URL con la URL de tu backend en Render.
+ * Ejemplo: "https://barrio-pizza-api.onrender.com"
  *
- * Este archivo debe cargarse ANTES que cualquier otro script
- * en las vistas HTML.
+ * DESARROLLO LOCAL: deja "http://localhost:8000"
  */
 const CONFIG = {
-  // URL base de la API. Sin barra al final.
-  API_URL: "http://localhost:8000",
+  API_URL: "https://barrio-pizza-api.onrender.com",
 };

@@ -92,6 +92,114 @@ def _norm(texto: str) -> str:
     return texto.lower().translate(t)
 
 
+# ── Clasificador de intención ──────────────────────────────────────────────
+
+_INTENT_SALUDOS = [
+    "hola", "buenos dias", "buenos tardes", "buenas noches", "buenas",
+    "hey", "hi", "que tal", "buen dia", "saludos", "good morning",
+]
+
+_INTENT_AGRADECIMIENTOS = [
+    "gracias", "muchas gracias", "te lo agradezco", "agradecido",
+    "agradecida", "genial gracias", "ok gracias", "perfecto gracias",
+    "thanks", "thank you", "chevere gracias", "excelente gracias",
+]
+
+_INTENT_VALIDAS = [
+    # Alertas y riesgos
+    "quiebre", "quiebres", "exceso", "excesos", "alerta", "alertas",
+    "riesgo", "riesgos", "critico", "critica", "urgente",
+    "quedar sin", "quedarse sin", "sin stock", "sin inventario",
+    "falta stock", "stock bajo", "acabar", "agotar", "insuficiente",
+    # Ingredientes y productos
+    "ingrediente", "ingredientes", "producto", "productos",
+    "insumo", "insumos", "reponer", "reposicion",
+    "mozzarella", "harina", "tomate", "queso", "carne", "pollo",
+    # Inventario
+    "inventario", "stock", "existencia", "existencias",
+    # Órdenes y pedidos
+    "orden", "ordenes", "pedido", "pedidos", "compra", "compras",
+    "pedir", "comprar", "solicitar", "sobre pedido", "sobrepedido",
+    "piden mucho", "piden de mas", "pedido excesivo",
+    # Sucursales
+    "sucursal", "sucursales", "local", "locales", "sede", "sedes",
+    # Proveedores
+    "proveedor", "proveedores", "suministra", "suministro",
+    "molinos", "bella italia", "distribuidora", "importadora",
+    # Análisis y resumen
+    "resumen", "ejecutivo", "estado", "analisis", "panorama",
+    "situacion", "como estamos", "como estan", "como van",
+    "que pasa", "que hay", "que paso",
+    # Consumo y proyección
+    "consumo", "consumos", "proyeccion", "proyecciones",
+    "semana", "proxima semana", "siguiente semana",
+    "pronostico", "prediccion", "estimacion",
+    # Tendencias
+    "tendencia", "tendencias", "aumentando", "creciendo", "subiendo",
+    "bajando", "disminuyendo", "alza", "baja", "variacion",
+    "que esta aumentando", "que esta bajando",
+    # Recomendaciones
+    "recomendacion", "recomendaciones", "recomiendan", "recomienda",
+    "sugiere", "sugerencia", "que me recomienda", "que recomiendas",
+    "que deberia", "que debo", "deberia comprar", "debo comprar",
+    "que necesito", "que necesitan", "necesito pedir",
+    # Desperdicios
+    "desperdicio", "desperdicios", "perecedero", "perecederos",
+    "vencer", "vencimiento", "caducar", "perdida", "perdidas",
+    "reducir desperdicio",
+    # Diferencias y comparativas
+    "diferencia", "diferencias", "necesidad", "comparar",
+    "pedido vs", "vs recomendado", "recomendado",
+    # Preguntas directas
+    "que comprar", "que pedir", "que reponer",
+    "que sucursal", "que ingredientes", "que productos",
+    "cual sucursal", "cuales sucursales",
+    "que alertas", "alertas importantes", "alertas criticas",
+    "mayor consumo", "mas consumo", "mas riesgo",
+    # Ayuda explícita
+    "ayuda", "ayudame", "analiza", "analizar", "explica", "explicame",
+    "tengo una consulta", "necesito ayuda", "me puedes ayudar",
+    "puedes ayudarme", "quiero saber", "quiero consultar",
+    "como esta", "dime", "muestra", "ver",
+]
+
+# Mensajes de consulta explícita de ayuda (no son saludos puros ni fuera de alcance)
+_INTENT_AYUDA = [
+    "tengo una consulta", "necesito ayuda", "me puedes ayudar",
+    "puedes ayudarme", "quiero saber", "quiero consultar",
+]
+
+
+def classify_intent(pregunta: str) -> str:
+    """
+    Clasifica la intención del usuario en cuatro categorías:
+      SALUDO        → saludo conversacional sin contenido analítico
+      AGRADECIMIENTO → expresión de gratitud
+      VALIDA        → pregunta con contenido analítico relacionado al sistema
+      FUERA_ALCANCE → pregunta que no corresponde al dominio del sistema
+
+    Retorna: 'SALUDO' | 'AGRADECIMIENTO' | 'VALIDA' | 'FUERA_ALCANCE'
+    """
+    q = _norm(pregunta.strip())
+
+    # 1. Agradecimiento — verificar antes que saludo para evitar falsos positivos
+    if any(ag in q for ag in _INTENT_AGRADECIMIENTOS):
+        return "AGRADECIMIENTO"
+
+    # 2. Saludo puro: coincide con saludo Y no contiene palabras analíticas
+    es_saludo = any(s in q for s in _INTENT_SALUDOS)
+    tiene_contenido = any(v in q for v in _INTENT_VALIDAS)
+    if es_saludo and not tiene_contenido:
+        return "SALUDO"
+
+    # 3. Pregunta válida: tiene palabras clave del dominio
+    if tiene_contenido or any(a in q for a in _INTENT_AYUDA):
+        return "VALIDA"
+
+    # 4. Todo lo demás es fuera del alcance
+    return "FUERA_ALCANCE"
+
+
 def _fmt_lista(items: list[str], max_items: int = 8) -> str:
     """Formatea una lista con bullets. Trunca si es muy larga."""
     visible = items[:max_items]
@@ -254,38 +362,32 @@ def _motor_local(
 ) -> str:
     q = _norm(pregunta)
 
+    # ── Clasificar intención antes de cualquier análisis ─────────────────
+    intencion = classify_intent(pregunta)
+
+    if intencion == "SALUDO":
+        return "Hola, ¿cómo puedo ayudarte con el análisis de Barrio Pizza?"
+
+    if intencion == "AGRADECIMIENTO":
+        return "Con gusto, estoy aquí para ayudarte."
+
+    if intencion == "FUERA_ALCANCE":
+        return "__OPCIONES__"
+
+    # intencion == "VALIDA" → continúa con el análisis real
     total_alertas = len(alertas_df)
     quiebres_data  = _analizar_quiebres(alertas_df)
     excesos_data   = _analizar_excesos(alertas_df)
     nopedidos_data = _analizar_no_pedidos(alertas_df)
 
-    # ── Saludos ──────────────────────────────────────────────────────────
-    SALUDOS = ["hola", "buenos", "buenas", "hey", "hi", "que tal", "buen dia",
-               "tengo una consulta", "necesito ayuda", "me puedes ayudar"]
-    if any(p in q for p in SALUDOS):
-        criticos = quiebres_data["total"] + nopedidos_data["total"]
-        alerta_msg = (
-            f" ⚠️ Esta semana hay **{criticos} incidencia(s) crítica(s)** que requieren atención."
-            if criticos > 0 else " ✅ Esta semana no hay incidencias críticas."
-        )
-        return (
-            f"👋 Hola, soy el **Asistente Inteligente de Compras de Barrio Pizza**.\n\n"
-            f"Estoy conectado al sistema y tengo acceso a los datos reales de las "
-            f"{len(ingredientes_df)} ingredientes, {len(consumo_df['sucursal'].unique())} sucursales "
-            f"y la orden de compra de esta semana.{alerta_msg}\n\n"
-            f"Puedo ayudarte con:\n"
-            f"• Análisis de alertas y riesgos\n"
-            f"• Ingredientes a aumentar o reducir\n"
-            f"• Estado por sucursal o proveedor\n"
-            f"• Recomendaciones para reducir desperdicios\n"
-            f"• Resumen ejecutivo completo\n\n"
-            f"¿Qué quieres analizar?"
-        )
-
     # ── Resumen ejecutivo / estado general ──────────────────────────────
-    RESUMEN_KW = ["resumen", "ejecutivo", "estado general", "como estamos", "como estan",
-                  "panorama", "situacion", "que pasa", "compras esta semana",
-                  "estado de las compras", "como van", "que hay"]
+    RESUMEN_KW = [
+        "resumen", "ejecutivo", "estado general", "como estamos", "como estan",
+        "panorama", "situacion", "que pasa", "compras esta semana",
+        "estado de las compras", "como van", "que hay",
+        "dame un resumen", "cuéntame", "cuentame", "que esta pasando",
+        "estado actual", "vista general", "como esta todo",
+    ]
     if any(p in q for p in RESUMEN_KW):
         suc_data   = _analizar_sucursales(alertas_df, consumo_df)
         tend_data  = _analizar_tendencias(consumo_df)
@@ -338,9 +440,14 @@ def _motor_local(
         return "\n\n".join(partes)
 
     # ── Quiebres / riesgo de inventario ─────────────────────────────────
-    QUIEBRE_KW = ["quiebre", "riesgo", "sin inventario", "quedarse sin", "falta stock",
-                  "stock bajo", "acabar", "agotar", "insuficiente", "menos de lo necesario",
-                  "mayor riesgo"]
+    QUIEBRE_KW = [
+        "quiebre", "riesgo", "sin inventario", "quedarse sin", "quedar sin",
+        "falta stock", "stock bajo", "acabar", "agotar", "insuficiente",
+        "menos de lo necesario", "mayor riesgo", "sin stock",
+        "que sucursal necesita", "donde hay riesgo", "donde tengo riesgo",
+        "ingredientes en riesgo", "que esta en riesgo",
+        "cuales estan en riesgo", "que productos estan en riesgo",
+    ]
     if any(p in q for p in QUIEBRE_KW):
         if quiebres_data["total"] == 0:
             return "✅ **Sin quiebres detectados.** Las órdenes actuales cubren la necesidad proyectada para todas las sucursales."
@@ -357,8 +464,12 @@ def _motor_local(
         )
 
     # ── Sobre pedidos / excesos ──────────────────────────────────────────
-    EXCESO_KW = ["sobre pedido", "sobrepedido", "exceso", "demasiado", "piden mucho",
-                 "mas de lo necesario", "excesivo", "reducir pedido", "piden de mas"]
+    EXCESO_KW = [
+        "sobre pedido", "sobrepedido", "exceso", "demasiado", "piden mucho",
+        "mas de lo necesario", "excesivo", "reducir pedido", "piden de mas",
+        "hay sobrepedido", "hay exceso", "pedido excesivo",
+        "estan pidiendo mucho", "piden mas de lo que necesitan",
+    ]
     if any(p in q for p in EXCESO_KW):
         if excesos_data["total"] == 0:
             return "✅ **Sin excesos detectados.** Las cantidades pedidas están alineadas con la proyección."
@@ -372,8 +483,12 @@ def _motor_local(
         )
 
     # ── No pedidos ───────────────────────────────────────────────────────
-    NO_PEDIDO_KW = ["olvid", "no pidi", "no se pidio", "faltante", "ingredientes olvidados",
-                    "no aparece en la orden", "que falta pedir", "no incluyeron"]
+    NO_PEDIDO_KW = [
+        "olvid", "no pidi", "no se pidio", "faltante", "ingredientes olvidados",
+        "no aparece en la orden", "que falta pedir", "no incluyeron",
+        "que se olvido", "que olvidaron", "no esta en la orden",
+        "que falta en la orden", "ingredientes faltantes",
+    ]
     if any(p in q for p in NO_PEDIDO_KW):
         if nopedidos_data["total"] == 0:
             return "✅ Todas las sucursales incluyeron los ingredientes necesarios en su orden."
@@ -385,9 +500,16 @@ def _motor_local(
             f"**⚡ Recomendación:** Agregar estos ingredientes a la orden inmediatamente."
         )
 
-    # ── Qué ingredientes aumentar ────────────────────────────────────────
-    AUMENTAR_KW = ["aumentar", "incrementar", "comprar mas", "deberia comprar",
-                   "que ingredientes comprar", "que pedir", "que debo comprar"]
+    # ── Qué ingredientes aumentar / comprar ─────────────────────────────
+    AUMENTAR_KW = [
+        "aumentar", "incrementar", "comprar mas", "deberia comprar",
+        "que ingredientes comprar", "que pedir", "que debo comprar",
+        "que deberia pedir", "que necesito comprar", "que necesito pedir",
+        "que deberia comprar", "que me recomienda comprar",
+        "que productos debo", "que productos reponer", "que reponer",
+        "que comprar esta semana", "que pido esta semana",
+        "recomendacion de compra", "que recomiendan comprar",
+    ]
     if any(p in q for p in AUMENTAR_KW):
         items = _analizar_aumentar(alertas_df)
         if not items:
@@ -401,8 +523,12 @@ def _motor_local(
         )
 
     # ── Proveedores ──────────────────────────────────────────────────────
-    PROVEEDOR_KW = ["proveedor", "proveedores", "quien suministra", "que proveedor",
-                    "proveedor afectado", "proveedor con problemas", "atencion proveedor"]
+    PROVEEDOR_KW = [
+        "proveedor", "proveedores", "quien suministra", "que proveedor",
+        "proveedor afectado", "proveedor con problemas", "atencion proveedor",
+        "que proveedor necesita", "proveedores en alerta",
+        "contactar proveedor", "llamar proveedor",
+    ]
     if any(p in q for p in PROVEEDOR_KW):
         prov_data = _analizar_proveedores(alertas_df)
         if prov_data["total"] == 0:
@@ -501,8 +627,14 @@ def _motor_local(
         )
 
     # ── Tendencias ───────────────────────────────────────────────────────
-    TENDENCIA_KW = ["tendencia", "tendencias", "creciendo", "aumentando", "bajando",
-                    "disminuyendo", "alza", "baja", "variacion"]
+    TENDENCIA_KW = [
+        "tendencia", "tendencias", "creciendo", "aumentando", "bajando",
+        "disminuyendo", "alza", "baja", "variacion",
+        "que esta aumentando", "que esta bajando", "que sube", "que baja",
+        "que crece", "que disminuye", "como viene el consumo",
+        "consumo proxima semana", "como viene la proxima semana",
+        "proyeccion de consumo", "como se proyecta",
+    ]
     if any(p in q for p in TENDENCIA_KW):
         tend = _analizar_tendencias(consumo_df)
         return (
@@ -513,22 +645,8 @@ def _motor_local(
             f"en las próximas semanas. Revisar excesos en los que van a la baja."
         )
 
-    # ── Fallback informativo (nunca inventa) ─────────────────────────────
-    criticos = quiebres_data["total"] + nopedidos_data["total"]
-    return (
-        f"📊 Analicé los datos del sistema y encontré **{total_alertas} alerta(s)** "
-        f"({quiebres_data['total']} quiebre(s), {nopedidos_data['total']} no pedido(s), "
-        f"{excesos_data['total']} exceso(s)).\n\n"
-        f"No encontré una respuesta específica para tu pregunta con los datos disponibles. "
-        f"Puedo ayudarte con:\n\n"
-        f"• *Resumen ejecutivo de las compras*\n"
-        f"• *¿Qué sucursal tiene mayor riesgo?*\n"
-        f"• *¿Qué ingredientes debo aumentar?*\n"
-        f"• *¿Qué proveedores necesitan atención?*\n"
-        f"• *¿Qué perecederos están en riesgo?*\n"
-        f"• Nombre de un ingrediente o sucursal específica\n\n"
-        + (f"⚡ **Atención:** hay {criticos} incidencia(s) crítica(s) pendientes." if criticos > 0 else "")
-    )
+    # ── Fallback: pregunta válida pero sin coincidencia específica ────────
+    return "__OPCIONES__"
 
 
 # ══════════════════════════════════════════════════════════════════════════

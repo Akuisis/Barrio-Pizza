@@ -35,6 +35,40 @@
       <!-- poblado por JS -->
     </div>
 
+    <!-- Alertas críticas — arriba para acción inmediata -->
+    <div class="bp-card-lg" style="margin-bottom:20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <div class="bp-section-title" style="margin-bottom:0;">Alertas Críticas</div>
+          <div class="bp-section-desc" style="margin-bottom:0;">QUIEBRE y NO_PEDIDO — requieren acción inmediata</div>
+        </div>
+        <a href="alertas.html" class="bp-btn-secondary" style="font-size:12px;padding:6px 12px;">
+          Ver todas <i class="fas fa-arrow-right" style="font-size:10px;"></i>
+        </a>
+      </div>
+      <div id="alertas-recientes">
+        <div class="bp-loading"><i class="fad fa-spinner fa-spin" style="font-size:24px;"></i> Cargando alertas...</div>
+      </div>
+    </div>
+
+    <!-- Recomendaciones — arriba, para que la gerente actúe sin bajar -->
+    <div class="bp-card-lg" style="margin-bottom:28px;">
+      <div class="bp-section-title">Recomendaciones Inteligentes</div>
+      <div class="bp-section-desc">Generadas automáticamente desde el análisis de alertas y consumo.</div>
+      <ul id="recomendaciones-lista" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;">
+        <!-- poblado por JS -->
+      </ul>
+    </div>
+
+    <!-- Separador visual -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <div style="flex:1;height:1px;background:#E5E7EB;"></div>
+      <span style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap;">
+        <i class="fas fa-chart-bar" style="margin-right:5px;"></i> Análisis y tendencias
+      </span>
+      <div style="flex:1;height:1px;background:#E5E7EB;"></div>
+    </div>
+
     <!-- Gráficas fila 1 -->
     <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px;" class="bp-charts-row">
 
@@ -70,31 +104,6 @@
         <div style="height:200px;"><canvas id="chartIngredientes"></canvas></div>
       </div>
 
-    </div>
-
-    <!-- Alertas recientes -->
-    <div class="bp-card-lg" style="margin-bottom:20px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-        <div>
-          <div class="bp-section-title" style="margin-bottom:0;">Alertas Críticas Recientes</div>
-          <div class="bp-section-desc" style="margin-bottom:0;">QUIEBRE y NO_PEDIDO — requieren acción inmediata</div>
-        </div>
-        <a href="alertas.html" class="bp-btn-secondary" style="font-size:12px;padding:6px 12px;">
-          Ver todas <i class="fas fa-arrow-right" style="font-size:10px;"></i>
-        </a>
-      </div>
-      <div id="alertas-recientes">
-        <div class="bp-loading"><i class="fad fa-spinner fa-spin" style="font-size:24px;"></i> Cargando alertas...</div>
-      </div>
-    </div>
-
-    <!-- Recomendaciones -->
-    <div class="bp-card-lg" style="margin-bottom:20px;">
-      <div class="bp-section-title">Recomendaciones Inteligentes</div>
-      <div class="bp-section-desc">Generadas automáticamente desde el análisis de alertas y consumo.</div>
-      <ul id="recomendaciones-lista" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;">
-        <!-- poblado por JS -->
-      </ul>
     </div>
 
     @include('./views/base/footer.html')

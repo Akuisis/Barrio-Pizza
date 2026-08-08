@@ -129,10 +129,30 @@
 
 <script>
 const TIPO_CFG = {
-  QUIEBRE:                 { label:'Quiebre de Stock', color:'#DC2626', bg:'#FEF2F2', bdr:'#FECACA', icon:'🔴', rec:'Aumentar la cantidad pedida para cubrir la necesidad proyectada.' },
-  NO_PEDIDO:               { label:'No Pedido',        color:'#EA580C', bg:'#FFF7ED', bdr:'#FED7AA', icon:'🟠', rec:'Agregar este ingrediente a la orden de compra antes de confirmarla.' },
-  EXCESO:                  { label:'Exceso de Pedido', color:'#D97706', bg:'#FFFBEB', bdr:'#FDE68A', icon:'🟡', rec:'Reducir la cantidad pedida para liberar capital y evitar vencimientos.' },
-  INGREDIENTE_DESCONOCIDO: { label:'ID Desconocido',   color:'#6B7280', bg:'#F9FAFB', bdr:'#E5E7EB', icon:'⚫', rec:'Verificar si el ID es un error tipográfico o falta en el catálogo.' },
+  QUIEBRE: {
+    label:'Quiebre de Stock', color:'#DC2626', bg:'#FEF2F2', bdr:'#FECACA', icon:'🔴',
+    riesgo:'CRÍTICO', riesgo_color:'#DC2626', riesgo_bg:'#FEF2F2',
+    accion:'Aumentar cantidad en la orden',
+    rec:'Aumentar la cantidad pedida para cubrir la necesidad proyectada. Contactar al proveedor hoy mismo para confirmar disponibilidad.',
+  },
+  NO_PEDIDO: {
+    label:'No Pedido', color:'#EA580C', bg:'#FFF7ED', bdr:'#FED7AA', icon:'🟠',
+    riesgo:'CRÍTICO', riesgo_color:'#EA580C', riesgo_bg:'#FFF7ED',
+    accion:'Agregar ingrediente a la orden',
+    rec:'Agregar este ingrediente a la orden de compra antes de confirmarla. Sin este pedido la sucursal quedará sin stock.',
+  },
+  EXCESO: {
+    label:'Exceso de Pedido', color:'#D97706', bg:'#FFFBEB', bdr:'#FDE68A', icon:'🟡',
+    riesgo:'MODERADO', riesgo_color:'#D97706', riesgo_bg:'#FFFBEB',
+    accion:'Reducir cantidad para liberar capital',
+    rec:'Reducir la cantidad pedida al nivel recomendado. En ingredientes perecederos, el exceso genera riesgo de vencimiento y pérdida directa.',
+  },
+  INGREDIENTE_DESCONOCIDO: {
+    label:'ID Desconocido', color:'#6B7280', bg:'#F9FAFB', bdr:'#E5E7EB', icon:'⚫',
+    riesgo:'REVISAR', riesgo_color:'#6B7280', riesgo_bg:'#F3F4F6',
+    accion:'Verificar ID en el catálogo de ingredientes',
+    rec:'Verificar si el ID es un error tipográfico o si falta agregarlo al catálogo de ingredientes.',
+  },
 };
 
 let todosAlertas = [];
@@ -264,12 +284,17 @@ function renderTarjetas(alertas) {
       onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)';this.style.transform='translateY(-1px)'"
       onmouseout="this.style.boxShadow='';this.style.transform=''">
 
-      <!-- Header tarjeta -->
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
-        <span style="background:${cfg.bg};color:${cfg.color};border:1px solid ${cfg.bdr};padding:3px 8px;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">
-          ${cfg.icon} ${cfg.label||a.tipo_alerta}
-        </span>
-        <span style="font-size:11px;color:#9CA3AF;background:#F9FAFB;padding:2px 8px;border-radius:8px;">${a.sucursal}</span>
+      <!-- Header tarjeta: tipo + nivel de riesgo + sucursal -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:6px;">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <span style="background:${cfg.bg};color:${cfg.color};border:1px solid ${cfg.bdr};padding:3px 8px;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">
+            ${cfg.icon} ${cfg.label||a.tipo_alerta}
+          </span>
+          <span style="background:${cfg.riesgo_bg||cfg.bg};color:${cfg.riesgo_color||cfg.color};border:1px solid ${cfg.bdr};padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;letter-spacing:0.05em;">
+            Riesgo: ${cfg.riesgo||'—'}
+          </span>
+        </div>
+        <span style="font-size:11px;color:#9CA3AF;background:#F9FAFB;padding:2px 8px;border-radius:8px;white-space:nowrap;">${a.sucursal}</span>
       </div>
 
       <!-- Nombre ingrediente -->
@@ -300,13 +325,13 @@ function renderTarjetas(alertas) {
         <span style="font-size:13px;font-weight:700;color:${difColor};">${difLabel}</span>
       </div>
 
-      <!-- Mensaje -->
-      <div style="font-size:12px;color:#6B7280;line-height:1.5;margin-bottom:8px;">${a.mensaje}</div>
+      <!-- Motivo -->
+      <div style="font-size:12px;color:#6B7280;line-height:1.5;margin-bottom:10px;">${a.mensaje}</div>
 
-      <!-- Recomendación -->
-      <div style="font-size:11px;color:${cfg.color};font-weight:600;display:flex;align-items:center;gap:4px;">
-        <i class="fas fa-lightbulb" style="font-size:10px;"></i>
-        ${cfg.rec||'Revisar esta alerta.'}
+      <!-- Acción sugerida — destacada -->
+      <div style="background:${cfg.bg};border:1px solid ${cfg.bdr||'#E5E7EB'};border-radius:7px;padding:8px 12px;display:flex;align-items:center;gap:8px;">
+        <i class="fas fa-bolt" style="font-size:11px;color:${cfg.color};flex-shrink:0;"></i>
+        <span style="font-size:11px;font-weight:700;color:${cfg.color};">Acción: ${cfg.accion||'Revisar.'}</span>
       </div>
     </div>`;
   }).join('');
@@ -316,9 +341,12 @@ function abrirPanel(alerta) {
   const cfg = TIPO_CFG[alerta.tipo_alerta] || {};
   const difColor = alerta.diferencia < 0 ? '#DC2626' : '#D97706';
   document.getElementById('panel-contenido').innerHTML = `
-    <div style="margin-bottom:16px;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
       <span style="background:${cfg.bg};color:${cfg.color};border:1px solid ${cfg.bdr||'#E5E7EB'};padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;text-transform:uppercase;">
         ${cfg.icon} ${cfg.label||alerta.tipo_alerta}
+      </span>
+      <span style="background:${cfg.riesgo_bg||cfg.bg};color:${cfg.riesgo_color||cfg.color};border:1px solid ${cfg.bdr||'#E5E7EB'};padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;">
+        Riesgo: ${cfg.riesgo||'—'}
       </span>
     </div>
     <h2 style="font-size:18px;font-weight:800;color:#111827;margin:0 0 4px;">${alerta.nombre}</h2>
@@ -332,16 +360,23 @@ function abrirPanel(alerta) {
       ${metricaPanel('Diferencia', (alerta.diferencia > 0 ? '+' : '') + alerta.diferencia + ' formatos', difColor)}
     </div>
 
-    <div style="background:#F9FAFB;border-radius:8px;padding:14px;margin-bottom:16px;">
-      <div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;margin-bottom:6px;">¿Qué significa?</div>
+    <div style="background:#F9FAFB;border-radius:8px;padding:14px;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;margin-bottom:6px;">Motivo de la alerta</div>
       <p style="font-size:13px;color:#374151;line-height:1.6;margin:0;">${alerta.mensaje}</p>
     </div>
 
-    <div style="background:${cfg.bg};border:1px solid ${cfg.bdr||'#E5E7EB'};border-radius:8px;padding:14px;">
+    <div style="background:${cfg.bg};border:1px solid ${cfg.bdr||'#E5E7EB'};border-radius:8px;padding:14px;margin-bottom:12px;">
       <div style="font-size:11px;font-weight:700;color:${cfg.color};text-transform:uppercase;margin-bottom:6px;">
-        <i class="fas fa-lightbulb"></i> Recomendación
+        <i class="fas fa-bolt"></i> Acción sugerida
       </div>
-      <p style="font-size:13px;color:#374151;line-height:1.6;margin:0;">${cfg.rec}</p>
+      <p style="font-size:13px;color:#374151;line-height:1.6;margin:0;font-weight:600;">${cfg.accion||'Revisar esta alerta.'}</p>
+    </div>
+
+    <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:14px;">
+      <div style="font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;margin-bottom:6px;">
+        <i class="fas fa-lightbulb"></i> Detalle de la recomendación
+      </div>
+      <p style="font-size:12px;color:#6B7280;line-height:1.6;margin:0;">${cfg.rec}</p>
     </div>
   `;
   document.getElementById('panel-detalle').style.transform = 'translateX(0)';

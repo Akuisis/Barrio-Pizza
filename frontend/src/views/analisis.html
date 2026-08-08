@@ -29,7 +29,7 @@
       <p id="resumen-analisis" style="font-size:13px;color:#F9FAFB;line-height:1.6;margin:0;flex:1;">Cargando análisis...</p>
     </div>
 
-    <!-- Fila 1: Tendencia + Predicción -->
+    <!-- Fila 1: Tendencia + Proyección por sucursal -->
     <div style="display:grid;grid-template-columns:3fr 2fr;gap:20px;margin-bottom:20px;" class="bp-charts-row">
 
       <div class="bp-card-lg">
@@ -40,10 +40,10 @@
       </div>
 
       <div class="bp-card-lg">
-        <div class="bp-section-title">Distribución de Alertas por Tipo</div>
-        <div class="bp-section-desc">Proporción de cada tipo de incidencia detectada en las órdenes actuales.</div>
-        <div style="height:180px;"><canvas id="chartDonut"></canvas></div>
-        <div id="interp-donut" class="bp-interp"></div>
+        <div class="bp-section-title">Consumo Proyectado por Sucursal (S7)</div>
+        <div class="bp-section-desc">Volumen total de consumo proyectado para la próxima semana en cada sucursal, sumando todos los ingredientes.</div>
+        <div style="height:180px;"><canvas id="chartProyeccionSuc"></canvas></div>
+        <div id="interp-proy-suc" class="bp-interp"></div>
       </div>
 
     </div>
@@ -121,8 +121,8 @@ async function cargarAnalisis() {
       fetch(`${CONFIG.API_URL}/api/analisis/anomalias`),
     ]);
 
-    statsData    = await r1.json();
-    forecastData = await r2.json();
+    statsData     = await r1.json();
+    forecastData  = await r2.json();
     anomaliasData = r3.ok ? await r3.json() : [];
 
     // Poblar select de sucursales (solo la primera vez)
@@ -135,7 +135,7 @@ async function cargarAnalisis() {
 
     renderResumen();
     renderTendencia();
-    renderDonut();
+    renderProyeccionSucursal();
     renderComparativa();
     renderSucursales();
     renderIngredientes();
@@ -158,12 +158,16 @@ function interp(id, html) {
 
 function renderResumen() {
   const k = statsData.kpis;
-  const sucTop = Object.keys(statsData.ranking_sucursales||{})[0] || '—';
+  const sucursales = Object.keys(statsData.ranking_sucursales||{});
+  const nSuc = sucursales.length;
+  const estado = k.total_alertas === 0
+    ? 'sin incidencias detectadas'
+    : k.riesgo_quiebre > 0
+      ? 'con incidencias que requieren atención'
+      : 'con excesos a optimizar';
   document.getElementById('resumen-analisis').textContent =
-    `Se analizaron ${k.total_productos} ingredientes en ${Object.keys(statsData.ranking_sucursales||{}).length} sucursales. ` +
-    `Se proyecta el consumo de la próxima semana con ${k.total_alertas} incidencia(s) activa(s): ` +
-    `${k.riesgo_quiebre} quiebre(s) y ${k.sobre_pedidos} exceso(s). ` +
-    `${sucTop} es la sucursal de mayor demanda.`;
+    `Análisis de ${k.total_productos} ingredientes en ${nSuc} sucursal(es) — semana actual ${estado}. ` +
+    `Explora las gráficas para ver proyecciones, tendencias de consumo y comparativa pedido vs recomendado.`;
 }
 
 function renderTendencia() {
@@ -192,29 +196,33 @@ function renderTendencia() {
   interp('interp-tendencia', `<span style="color:${delta>=0?'#16A34A':'#DC2626'};font-weight:600;">${delta>=0?'↑ Tendencia al alza':'↓ Tendencia a la baja'}</span> — El consumo ${delta>=0?'aumentó':'disminuyó'} ${Math.abs(delta).toFixed(0)} uds. de S5 a S6.`);
 }
 
-function renderDonut() {
-  const alertas = (statsData && statsData.kpis) ? statsData : null;
-  if (!alertas) return;
-  // Usar datos desde forecast/alertas — reconstruimos desde kpis
-  const data = {
-    'Quiebre': statsData.kpis.riesgo_quiebre,
-    'Exceso':  statsData.kpis.sobre_pedidos,
-  };
-  const restantes = statsData.kpis.total_alertas - statsData.kpis.riesgo_quiebre - statsData.kpis.sobre_pedidos;
-  if (restantes > 0) data['Otros'] = restantes;
-
-  new Chart(document.getElementById('chartDonut'), {
-    type:'doughnut',
-    data:{
-      labels: Object.keys(data),
-      datasets:[{ data:Object.values(data), backgroundColor:['#DC2626','#D97706','#6B7280'], borderWidth:2, borderColor:'#fff' }]
-    },
-    options:{ maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{font:{size:11},boxWidth:10} } }, cutout:'65%' }
+function renderProyeccionSucursal() {
+  // Agrupa forecastData por sucursal y suma proyección S7
+  const porSuc = {};
+  forecastData.forEach(i => {
+    if (!porSuc[i.sucursal]) porSuc[i.sucursal] = 0;
+    porSuc[i.sucursal] += parseFloat(i.proyeccion_semana_7 || 0);
   });
-
-  const pctQ = statsData.kpis.total_alertas > 0
-    ? Math.round(statsData.kpis.riesgo_quiebre / statsData.kpis.total_alertas * 100) : 0;
-  interp('interp-donut', `El <strong>${pctQ}%</strong> de las alertas son quiebres de stock — los de mayor impacto operativo.`);
+  const entries = Object.entries(porSuc).sort((a,b) => b[1]-a[1]);
+  if (!entries.length) {
+    document.getElementById('chartProyeccionSuc').closest('.bp-card-lg').innerHTML +=
+      '<p style="font-size:12px;color:#9CA3AF;padding:12px;">Sin datos de proyección disponibles.</p>';
+    return;
+  }
+  new Chart(document.getElementById('chartProyeccionSuc'), {
+    type:'bar',
+    data:{
+      labels: entries.map(e=>e[0]),
+      datasets:[{ label:'Proyección S7', data:entries.map(e=>Math.round(e[1])), backgroundColor:'rgba(37,99,235,0.15)', borderColor:'#2563EB', borderWidth:1.5, borderRadius:6 }]
+    },
+    options:{
+      maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales:{ x:{grid:{display:false},ticks:{font:{size:10}}}, y:{grid:{color:'#F3F4F6'},ticks:{font:{size:10}}} }
+    }
+  });
+  const top = entries[0];
+  interp('interp-proy-suc', `<strong>${top[0]}</strong> tiene la mayor demanda proyectada para S7: ~${Math.round(top[1]).toLocaleString()} uds.`);
 }
 
 function renderComparativa() {

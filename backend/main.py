@@ -23,17 +23,10 @@ app = FastAPI(
 )
 
 # ── CORS ───────────────────────────────────────────────────────────────────
-# Solo orígenes locales en desarrollo. Ajustar antes de pasar a producción.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8080",   # Frontend Gulp dev server
-        "http://127.0.0.1:8080",
-        "http://localhost:5500",   # Live Server de VS Code
-        "http://127.0.0.1:5500",
-        "null",                    # file:// abierto directamente en el browser
-    ],
-    allow_credentials=True,
+    allow_origins=["*"],   # Abierto para producción — restringir al dominio final cuando esté listo
+    allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
