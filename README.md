@@ -82,6 +82,130 @@ barrio-pizza/
 
 ---
 
+## 🐳 Despliegue con Podman (recomendado)
+
+La forma más rápida de levantar todo el sistema sin instalar Python ni Node.js en tu máquina.
+
+### Requisitos
+
+- [Podman](https://podman.io/getting-started/installation) 4.0+ (o Docker, los comandos son idénticos)
+- [Podman Compose](https://github.com/containers/podman-compose) — `pip install podman-compose`
+
+### Archivos de contenedor
+
+Crea los siguientes archivos en la raíz del proyecto:
+
+**`Containerfile.backend`**
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY backend/ .
+
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+**`Containerfile.frontend`**
+```dockerfile
+FROM node:18-alpine
+
+WORKDIR /app
+
+COPY frontend/package*.json ./
+RUN npm install
+
+COPY frontend/ .
+RUN npx gulp build
+
+FROM nginx:alpine
+COPY --from=0 /app/build /usr/share/nginx/html
+EXPOSE 80
+```
+
+**`podman-compose.yml`**
+```yaml
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Containerfile.backend
+    container_name: barrio-pizza-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/datos:/app/datos
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Containerfile.frontend
+    container_name: barrio-pizza-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+```
+
+### Levantar todo con un comando
+
+```bash
+# Desde la raíz del proyecto
+podman-compose up --build
+```
+
+Abrir en el browser: **http://localhost:8080/inicio.html**
+
+### Comandos útiles
+
+```bash
+# Levantar en segundo plano
+podman-compose up --build -d
+
+# Ver logs en tiempo real
+podman-compose logs -f
+
+# Ver logs solo del backend
+podman-compose logs -f backend
+
+# Detener todo
+podman-compose down
+
+# Reconstruir solo el backend
+podman-compose up --build backend
+
+# Entrar al contenedor del backend (para debug)
+podman exec -it barrio-pizza-backend bash
+```
+
+### Variables de entorno (IA opcional)
+
+Crea un archivo `.env` en la raíz del proyecto:
+
+```env
+OPENAI_API_KEY=sk-...
+# o
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Y agrega en `podman-compose.yml` bajo `backend`:
+```yaml
+    env_file:
+      - .env
+```
+
+> **Nota:** Sin API key el sistema funciona completamente con el motor analítico local. Las variables de entorno son opcionales.
+
+---
+
 ## 🛠️ Instalación
 
 ### Requisitos
@@ -141,6 +265,8 @@ El sistema trabaja con 4 archivos CSV ubicados en `backend/datos/`:
 
 > **Nota sobre unidades:** el consumo y el inventario están en unidad base (kg, L, unidades). Las órdenes están en formatos de compra (ej. "sacos de 25 kg"). La conversión se hace automáticamente usando `unidad_base_por_formato`.
 
+> **Nota sobre ubicación:** los CSVs operativos están en `backend/datos/`. La carpeta `datos/` en la raíz del proyecto existe por referencia pero no contiene los datos reales.
+
 ---
 
 ## 🔬 Algoritmos principales
@@ -198,6 +324,7 @@ Con API key: usa GPT-4o-mini (OpenAI) o Claude Haiku (Anthropic) con el contexto
 | Proveedores | `/proveedores.html` | Órdenes agrupadas por proveedor listas para enviar |
 | Órdenes | `/ordenes.html` | Editor inline de cantidades, upload CSV y exportar orden corregida |
 | Chat IA | `/ia.html` | Asistente en lenguaje natural conectado a los datos reales |
+| Configuración | `/configuracion.html` | Preferencias del asistente IA y filtros de alertas |
 
 ---
 
@@ -233,7 +360,7 @@ POST /api/ia/chat                         → Chat con asistente IA
 | Tecnología | Uso |
 |---|---|
 | Tailwind CSS 3 | Estilos utilitarios |
-| Chart.js 4 | Gráficas interactivas |
+| Chart.js 3 | Gráficas interactivas |
 | Gulp 4 | Build system |
 | marked.js | Renderizado de Markdown en el chat IA |
 

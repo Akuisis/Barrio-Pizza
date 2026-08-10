@@ -1,0 +1,35 @@
+# Etapa 1 — build
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+# URL del backend — se puede sobreescribir con --build-arg
+# Dentro de compose, el navegador accede al backend por localhost:8000
+# (el puerto 8000 está mapeado al host)
+ARG API_URL=http://localhost:8000
+
+COPY frontend/package*.json ./
+RUN npm install
+
+COPY frontend/ .
+
+# Inyectar la URL del backend antes del build
+RUN echo "const CONFIG = { API_URL: \"${API_URL}\" };" > src/js/libs/config.js
+
+RUN npx gulp build
+
+# Etapa 2 — servidor nginx
+FROM nginx:alpine
+
+COPY --from=builder /app/build /usr/share/nginx/html
+
+RUN printf 'server {\n\
+  listen 80;\n\
+  root /usr/share/nginx/html;\n\
+  index inicio.html;\n\
+  location / {\n\
+    try_files $uri $uri/ /inicio.html;\n\
+  }\n\
+}\n' > /etc/nginx/conf.d/default.conf
+
+EXPOSE 80

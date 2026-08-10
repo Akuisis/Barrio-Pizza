@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Containerfile.backend
+    container_name: barrio-pizza-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/datos:/app/datos
+    restart: unless-stopped
+    # Descomentar si tienes API key de IA:
+    # env_file:
+    #   - .env
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Containerfile.frontend
+    container_name: barrio-pizza-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
