@@ -29,7 +29,7 @@
 
     <!-- Banner info localStorage -->
     <div style="margin-bottom:20px;padding:12px 16px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;font-size:12px;color:#1D4ED8;display:flex;align-items:flex-start;gap:10px;">
-      <i class="fas fa-info-circle" style="font-size:16px;margin-top:1px;flex-shrink:0;"></i>
+      <i class="fas fa-circle-info" style="font-size:16px;margin-top:1px;flex-shrink:0;"></i>
       <div>
         <strong>Edición local:</strong> Los cambios que hagas aquí se guardan en tu navegador (localStorage) y puedes exportarlos como CSV para enviarlo al sistema o a los proveedores.
         También puedes <label for="input-csv" style="color:#C8102E;cursor:pointer;font-weight:600;text-decoration:underline;">subir un nuevo CSV</label> para reemplazar la orden actual.
@@ -42,7 +42,7 @@
       style="border:2px dashed #D1D5DB;border-radius:10px;padding:28px;text-align:center;margin-bottom:20px;cursor:pointer;transition:all 0.2s;background:#FAFAFA;"
       onclick="document.getElementById('input-csv').click()"
       ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
-      <i class="fas fa-cloud-upload" style="font-size:32px;color:#9CA3AF;display:block;margin-bottom:8px;"></i>
+      <i class="fas fa-cloud-arrow-up" style="font-size:32px;color:#9CA3AF;display:block;margin-bottom:8px;"></i>
       <p style="font-size:13px;color:#6B7280;margin:0;">Arrastra un archivo CSV aquí o <span style="color:#C8102E;font-weight:600;">haz click para subir</span></p>
       <p style="font-size:11px;color:#9CA3AF;margin:4px 0 0;">Formato: sucursal, ingrediente_id, cantidad_formatos</p>
     </div>
@@ -241,7 +241,7 @@ function renderKPIs() {
     { v: total,    l:'Total líneas', icon:'fa-list',                 bg:'#F3F4F6', c:'#6B7280' },
     { v: quiebres, l:'Quiebres',     icon:'fa-exclamation-triangle', bg:'#FEF2F2', c:'#DC2626' },
     { v: excesos,  l:'Excesos',      icon:'fa-arrow-up',             bg:'#FFFBEB', c:'#D97706' },
-    { v: ok,       l:'OK',           icon:'fa-check-circle',         bg:'#F0FDF4', c:'#16A34A' },
+    { v: ok,       l:'OK',           icon:'fa-circle-check',         bg:'#F0FDF4', c:'#16A34A' },
   ].map(k => `
     <div class="bp-kpi" style="padding:14px 16px;">
       <div class="bp-kpi-icon" style="background:${k.bg};width:32px;height:32px;font-size:14px;margin-bottom:8px;">

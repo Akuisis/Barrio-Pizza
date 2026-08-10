@@ -12,6 +12,7 @@ class Alerta(BaseModel):
     necesidad_formatos: float
     orden_formatos: float
     diferencia: float
+    unidad_base: str
     mensaje: str
 
 class Proveedor(BaseModel):

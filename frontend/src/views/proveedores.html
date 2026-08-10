@@ -16,7 +16,7 @@
           <i class="fas fa-download" style="font-size:10px;"></i> Exportar todo CSV
         </button>
         <button onclick="cargarProveedores()" class="bp-btn-secondary" style="font-size:12px;padding:6px 12px;">
-          <i class="fas fa-sync-alt" style="font-size:10px;"></i> Actualizar
+          <i class="fas fa-rotate" style="font-size:10px;"></i> Actualizar
         </button>
       </div>
     </div>
@@ -112,7 +112,7 @@ async function cargarProveedores() {
 
   } catch(e) {
     document.getElementById('tabla-container').innerHTML =
-      `<div class="bp-error"><i class="fas fa-exclamation-circle" style="font-size:28px;"></i>
+      `<div class="bp-error"><i class="fas fa-circle-exclamation" style="font-size:28px;"></i>
       Error: ${e.message}<br><small>Verifica que el backend esté corriendo en ${CONFIG.API_URL}</small></div>`;
   }
 }

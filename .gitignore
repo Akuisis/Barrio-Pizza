@@ -1,3 +1,49 @@
-node_modules
+# ── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+.Python
+
+# ── Node ──────────────────────────────────────────────────────
+node_modules/
 package-lock.json
+yarn.lock
+yarn-error.log
+
+# ── Build outputs (se regeneran con gulp) ─────────────────────
+frontend/dist/
+frontend/build/
+
+# ── Variables de entorno y secretos ──────────────────────────
+.env
+.env.*
+*.env
+
+# ── Aider (herramienta de IA) ─────────────────────────────────
 .aider*
+
+# ── Archivos de IDE ───────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── OS ────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Logs ──────────────────────────────────────────────────────
+*.log
+
+# ── Archivos sueltos de sesiones anteriores ───────────────────
+nombre_del_archivo.ext
+"O si prefieres*"
+"Asegúrate*"
+
+# ── uv / pyproject lock (opcional, descomentar si no se usa uv)
+# uv.lock

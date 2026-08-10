@@ -7,5 +7,5 @@
  * DESARROLLO LOCAL: deja "http://localhost:8000"
  */
 const CONFIG = {
-  API_URL: "https://barrio-pizza-api.onrender.com",
+  API_URL: "http://localhost:8000",
 };
