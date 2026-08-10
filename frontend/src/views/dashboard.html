@@ -1,4 +1,4 @@
-@include('./views/base/start.html')
+﻿@include('./views/base/start.html')
 
 <div class="bp-layout">
   @include('./views/base/sidebar.html')
@@ -22,7 +22,7 @@
     <!-- Resumen ejecutivo -->
     <div id="resumen-banner" class="bp-card" style="background:linear-gradient(135deg,#111827 0%,#1F2937 100%);border:none;margin-bottom:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
       <div style="width:44px;height:44px;background:rgba(200,16,46,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-        <i class="fad fa-brain" style="font-size:22px;color:#F87171;"></i>
+        <i class="fas fa-brain" style="font-size:22px;color:#F87171;"></i>
       </div>
       <div style="flex:1;min-width:200px;">
         <div style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Resumen Ejecutivo</div>
@@ -47,7 +47,7 @@
         </a>
       </div>
       <div id="alertas-recientes">
-        <div class="bp-loading"><i class="fad fa-spinner fa-spin" style="font-size:24px;"></i> Cargando alertas...</div>
+        <div class="bp-loading"><i class="fas fa-spinner fa-spin" style="font-size:24px;"></i> Cargando alertas...</div>
       </div>
     </div>
 
@@ -165,7 +165,7 @@ function renderKPIs(dash, stats) {
   document.getElementById('kpis-grid').innerHTML = kpis.map(k => `
     <div class="bp-kpi">
       <div class="bp-kpi-icon" style="background:${k.iconBg};">
-        <i class="fad ${k.icon}" style="color:${k.iconColor};font-size:18px;"></i>
+        <i class="fas ${k.icon}" style="color:${k.iconColor};font-size:18px;"></i>
       </div>
       <div class="bp-kpi-value">${k.valor}</div>
       <div class="bp-kpi-label">${k.label}</div>

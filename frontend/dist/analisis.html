@@ -1,11 +1,10 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <link rel="shortcut icon" href="./img/fav.png" type="image/x-icon">
-  <!-- FontAwesome Pro -->
-  <link rel="stylesheet" href="https://kit-pro.fontawesome.com/releases/v5.12.1/css/pro.min.css">
+  <!-- FontAwesome Free --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <!-- Inter font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +23,7 @@
 
 
 <div class="bp-layout">
-  <!-- ═══════════════════════════════════════════════════
+  ﻿<!-- ═══════════════════════════════════════════════════
      SIDEBAR — Barrio Pizza
      Detecta la página activa automáticamente por URL
 ════════════════════════════════════════════════════ -->
@@ -182,7 +181,7 @@ function toggleSidebar() {
     <!-- Resumen ejecutivo -->
     <div class="bp-card" style="background:linear-gradient(135deg,#111827,#1F2937);border:none;margin-bottom:24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
       <div style="width:40px;height:40px;background:rgba(200,16,46,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-        <i class="fad fa-chart-network" style="font-size:20px;color:#F87171;"></i>
+        <i class="fas fa-chart-network" style="font-size:20px;color:#F87171;"></i>
       </div>
       <p id="resumen-analisis" style="font-size:13px;color:#F9FAFB;line-height:1.6;margin:0;flex:1;">Cargando análisis...</p>
     </div>
@@ -257,7 +256,7 @@ function toggleSidebar() {
       <ul id="recomendaciones" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;"></ul>
     </div>
 
-    <div style="margin-top:48px;padding-top:16px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    ﻿<div style="margin-top:48px;padding-top:16px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
   <span style="font-size:12px;color:#9CA3AF;">
     © <span id="tw-current-year"></span> Barrio Pizza · Sistema de Gestión de Compras
   </span>
@@ -272,7 +271,7 @@ function toggleSidebar() {
   </main>
 </div>
 
-<!-- Scripts globales -->
+﻿<!-- Scripts globales -->
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="js/scripts.js"></script>
@@ -525,7 +524,7 @@ function renderTendenciasLista() {
 function renderAnomalias() {
   const el = document.getElementById('lista-anomalias');
   if (!anomaliasData.length) {
-    el.innerHTML = '<div style="padding:16px;text-align:center;color:#16A34A;font-size:13px;"><i class="fad fa-check-circle"></i> Sin anomalías detectadas entre sucursales.</div>';
+    el.innerHTML = '<div style="padding:16px;text-align:center;color:#16A34A;font-size:13px;"><i class="fas fa-check-circle"></i> Sin anomalías detectadas entre sucursales.</div>';
     return;
   }
   el.innerHTML = anomaliasData.slice(0,6).map(a => {

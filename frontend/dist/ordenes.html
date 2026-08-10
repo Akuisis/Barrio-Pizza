@@ -1,11 +1,10 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <link rel="shortcut icon" href="./img/fav.png" type="image/x-icon">
-  <!-- FontAwesome Pro -->
-  <link rel="stylesheet" href="https://kit-pro.fontawesome.com/releases/v5.12.1/css/pro.min.css">
+  <!-- FontAwesome Free --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <!-- Inter font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +23,7 @@
 
 
 <div class="bp-layout">
-  <!-- ═══════════════════════════════════════════════════
+  ﻿<!-- ═══════════════════════════════════════════════════
      SIDEBAR — Barrio Pizza
      Detecta la página activa automáticamente por URL
 ════════════════════════════════════════════════════ -->
@@ -187,7 +186,7 @@ function toggleSidebar() {
 
     <!-- Banner info localStorage -->
     <div style="margin-bottom:20px;padding:12px 16px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;font-size:12px;color:#1D4ED8;display:flex;align-items:flex-start;gap:10px;">
-      <i class="fad fa-info-circle" style="font-size:16px;margin-top:1px;flex-shrink:0;"></i>
+      <i class="fas fa-info-circle" style="font-size:16px;margin-top:1px;flex-shrink:0;"></i>
       <div>
         <strong>Edición local:</strong> Los cambios que hagas aquí se guardan en tu navegador (localStorage) y puedes exportarlos como CSV para enviarlo al sistema o a los proveedores.
         También puedes <label for="input-csv" style="color:#C8102E;cursor:pointer;font-weight:600;text-decoration:underline;">subir un nuevo CSV</label> para reemplazar la orden actual.
@@ -200,7 +199,7 @@ function toggleSidebar() {
       style="border:2px dashed #D1D5DB;border-radius:10px;padding:28px;text-align:center;margin-bottom:20px;cursor:pointer;transition:all 0.2s;background:#FAFAFA;"
       onclick="document.getElementById('input-csv').click()"
       ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
-      <i class="fad fa-cloud-upload" style="font-size:32px;color:#9CA3AF;display:block;margin-bottom:8px;"></i>
+      <i class="fas fa-cloud-upload" style="font-size:32px;color:#9CA3AF;display:block;margin-bottom:8px;"></i>
       <p style="font-size:13px;color:#6B7280;margin:0;">Arrastra un archivo CSV aquí o <span style="color:#C8102E;font-weight:600;">haz click para subir</span></p>
       <p style="font-size:11px;color:#9CA3AF;margin:4px 0 0;">Formato: sucursal, ingrediente_id, cantidad_formatos</p>
     </div>
@@ -239,14 +238,14 @@ function toggleSidebar() {
         </thead>
         <tbody id="tbody-orden">
           <tr><td colspan="7" style="text-align:center;padding:40px;color:#9CA3AF;">
-            <i class="fad fa-spinner fa-spin" style="font-size:24px;display:block;margin-bottom:8px;color:#C8102E;"></i>
+            <i class="fas fa-spinner fa-spin" style="font-size:24px;display:block;margin-bottom:8px;color:#C8102E;"></i>
             Cargando datos...
           </td></tr>
         </tbody>
       </table>
     </div>
 
-    <div style="margin-top:48px;padding-top:16px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    ﻿<div style="margin-top:48px;padding-top:16px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
   <span style="font-size:12px;color:#9CA3AF;">
     © <span id="tw-current-year"></span> Barrio Pizza · Sistema de Gestión de Compras
   </span>
@@ -261,7 +260,7 @@ function toggleSidebar() {
   </main>
 </div>
 
-<!-- Scripts globales -->
+﻿<!-- Scripts globales -->
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="js/scripts.js"></script>
@@ -446,7 +445,7 @@ function renderKPIs() {
   ].map(k => `
     <div class="bp-kpi" style="padding:14px 16px;">
       <div class="bp-kpi-icon" style="background:${k.bg};width:32px;height:32px;font-size:14px;margin-bottom:8px;">
-        <i class="fad ${k.icon}" style="color:${k.c};"></i>
+        <i class="fas ${k.icon}" style="color:${k.c};"></i>
       </div>
       <div class="bp-kpi-value" style="font-size:22px;">${k.v}</div>
       <div class="bp-kpi-label">${k.l}</div>

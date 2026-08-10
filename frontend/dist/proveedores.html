@@ -1,11 +1,10 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <link rel="shortcut icon" href="./img/fav.png" type="image/x-icon">
-  <!-- FontAwesome Pro -->
-  <link rel="stylesheet" href="https://kit-pro.fontawesome.com/releases/v5.12.1/css/pro.min.css">
+  <!-- FontAwesome Free --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <!-- Inter font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +23,7 @@
 
 
 <div class="bp-layout">
-  <!-- ═══════════════════════════════════════════════════
+  ﻿<!-- ═══════════════════════════════════════════════════
      SIDEBAR — Barrio Pizza
      Detecta la página activa automáticamente por URL
 ════════════════════════════════════════════════════ -->
@@ -200,13 +199,13 @@ function toggleSidebar() {
     <div class="bp-card-lg" style="margin-bottom:20px;">
       <div id="tabla-container">
         <div class="bp-loading">
-          <i class="fad fa-spinner fa-spin" style="font-size:28px;color:#C8102E;"></i>
+          <i class="fas fa-spinner fa-spin" style="font-size:28px;color:#C8102E;"></i>
           <span>Cargando órdenes...</span>
         </div>
       </div>
     </div>
 
-    <div style="margin-top:48px;padding-top:16px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    ﻿<div style="margin-top:48px;padding-top:16px;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
   <span style="font-size:12px;color:#9CA3AF;">
     © <span id="tw-current-year"></span> Barrio Pizza · Sistema de Gestión de Compras
   </span>
@@ -221,7 +220,7 @@ function toggleSidebar() {
   </main>
 </div>
 
-<!-- Scripts globales -->
+﻿<!-- Scripts globales -->
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="js/scripts.js"></script>
@@ -313,7 +312,7 @@ async function cargarProveedores() {
 
   } catch(e) {
     document.getElementById('tabla-container').innerHTML =
-      `<div class="bp-error"><i class="fad fa-exclamation-circle" style="font-size:28px;"></i>
+      `<div class="bp-error"><i class="fas fa-exclamation-circle" style="font-size:28px;"></i>
       Error: ${e.message}<br><small>Verifica que el backend esté corriendo en ${CONFIG.API_URL}</small></div>`;
   }
 }
@@ -333,7 +332,7 @@ function renderKPIs() {
   ].map(k => `
     <div class="bp-kpi">
       <div class="bp-kpi-icon" style="background:${k.bg};">
-        <i class="fad ${k.icon}" style="color:${k.color};font-size:16px;"></i>
+        <i class="fas ${k.icon}" style="color:${k.color};font-size:16px;"></i>
       </div>
       <div class="bp-kpi-value">${k.v}</div>
       <div class="bp-kpi-label">${k.l}</div>
@@ -376,7 +375,7 @@ function renderTabla(items) {
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#F9FAFB;border-radius:8px 8px 0 0;border:1px solid #E5E7EB;border-bottom:none;margin-top:16px;">
         <div style="display:flex;align-items:center;gap:10px;">
           <div style="width:32px;height:32px;background:#EFF6FF;border-radius:8px;display:flex;align-items:center;justify-content:center;">
-            <i class="fad fa-truck" style="color:#2563EB;font-size:13px;"></i>
+            <i class="fas fa-truck" style="color:#2563EB;font-size:13px;"></i>
           </div>
           <div>
             <div style="font-size:14px;font-weight:700;color:#111827;">${prov}</div>

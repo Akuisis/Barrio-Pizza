@@ -25,7 +25,17 @@ app = FastAPI(
 # ── CORS ───────────────────────────────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],   # Abierto para producción — restringir al dominio final cuando esté listo
+    allow_origins=[
+        "http://localhost:8080",   # Gulp dev server
+        "http://localhost:5500",   # Live Server (VS Code)
+        "http://127.0.0.1:8080",
+        "http://127.0.0.1:5500",
+        # Producción — ajustar con el dominio real del frontend
+        "https://barrio-pizza.netlify.app",
+        "https://barrio-pizza.vercel.app",
+        # Permite cualquier subdominio de onrender.com (preview deploys)
+        "https://barrio-pizza-api.onrender.com",
+    ],
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],

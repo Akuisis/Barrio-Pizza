@@ -80,31 +80,47 @@ async def get_dashboard_stats():
     quiebres = len(alertas_df[alertas_df["tipo_alerta"] == "QUIEBRE"])
     sobre_pedidos = len(alertas_df[alertas_df["tipo_alerta"] == "EXCESO"])
 
-    # Tendencia consumo semanal (S1-S6) — total de todas las sucursales
+    # Tendencia de pedidos semanales (S1-S6): número de líneas de consumo activas por semana
+    # Usar solo ingredientes no-conteo (excluir cajas_pizza que distorsiona la suma de UB)
+    # Se muestra como índice de actividad relativa, no como suma de unidades
+    ingredientes_sin_cajas = ing[ing["ingrediente_id"] != "cajas_pizza"]["ingrediente_id"].tolist()
+    cons_sin_cajas = cons[cons["ingrediente_id"].isin(ingredientes_sin_cajas)]
     tendencia = (
-        cons.groupby("semana")["consumo_unidad_base"]
+        cons_sin_cajas.groupby("semana")["consumo_unidad_base"]
         .sum()
         .reindex([f"S{i}" for i in range(1, 7)], fill_value=0)
+        .round(1)
         .to_dict()
     )
 
-    # Ranking sucursales por consumo total histórico
-    ranking_sucursales = (
-        cons.groupby("sucursal")["consumo_unidad_base"]
-        .sum()
-        .sort_values(ascending=False)
-        .head(5)
-        .to_dict()
-    )
+    # Ranking sucursales: por número de alertas críticas (QUIEBRE + NO_PEDIDO)
+    # Es la métrica más accionable — cuántas incidencias tiene cada sucursal
+    criticas = alertas_df[alertas_df["tipo_alerta"].isin(["QUIEBRE", "NO_PEDIDO"])]
+    ranking_por_alertas = criticas["sucursal"].value_counts().to_dict()
+    # Si no hay alertas críticas, usar todas las alertas
+    if not ranking_por_alertas:
+        ranking_por_alertas = alertas_df["sucursal"].value_counts().to_dict()
+    # Si no hay alertas en absoluto, mostrar sucursales con consumo (orden alfabético)
+    if not ranking_por_alertas:
+        ranking_por_alertas = {s: 0 for s in sorted(cons["sucursal"].unique())}
+    ranking_sucursales = dict(sorted(ranking_por_alertas.items(), key=lambda x: -x[1]))
 
-    # Top 5 ingredientes por consumo histórico total
-    top_ingredientes = (
-        cons.groupby("ingrediente_id")["consumo_unidad_base"]
-        .sum()
-        .sort_values(ascending=False)
-        .head(5)
-        .to_dict()
-    )
+    # Top 5 ingredientes por número de alertas (más problemáticos esta semana)
+    alertas_por_ing = alertas_df["nombre"].value_counts().head(5).to_dict()
+    # Si no hay alertas, usar los ingredientes con mayor consumo en kg (solo perecederos
+    # o ingredientes con unidad_base kg para que sea comparable)
+    if not alertas_por_ing:
+        ing_kg = ing[ing["unidad_base"] == "kg"]["ingrediente_id"].tolist()
+        cons_kg = cons[cons["ingrediente_id"].isin(ing_kg)]
+        alertas_por_ing = (
+            cons_kg.groupby("ingrediente_id")["consumo_unidad_base"]
+            .sum()
+            .sort_values(ascending=False)
+            .head(5)
+            .round(1)
+            .to_dict()
+        )
+    top_ingredientes = alertas_por_ing
 
     # Tendencia real por ingrediente: comparar S5 vs S6
     # Positivo = aumento, negativo = descenso

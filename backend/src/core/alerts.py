@@ -73,7 +73,7 @@ def generar_alertas(
         how="left",
     ).merge(
         ingredientes_df[
-            ["ingrediente_id", "nombre", "proveedor", "unidad_base_por_formato"]
+            ["ingrediente_id", "nombre", "proveedor", "unidad_base", "unidad_base_por_formato"]
         ],
         on="ingrediente_id",
         how="left",
@@ -120,6 +120,7 @@ def generar_alertas(
         ing_id = row["ingrediente_id"]
         nombre = row["nombre"] if pd.notna(row["nombre"]) else ing_id
         proveedor = row["proveedor"] if pd.notna(row["proveedor"]) else "Desconocido"
+        unidad_base = str(row["unidad_base"]) if pd.notna(row.get("unidad_base")) else "uds."
         stock = float(row["stock_actual_unidad_base"])
         proyectado = round(float(row["consumo_proyectado"]), 2)
         nec_fmt = int(row["necesidad_formatos"])
@@ -140,6 +141,7 @@ def generar_alertas(
                 "necesidad_formatos": nec_fmt,
                 "orden_formatos": 0,
                 "diferencia": -nec_fmt,
+                "unidad_base": unidad_base,
                 "mensaje": (
                     f"Se necesitan {nec_fmt} formato(s) de {nombre} "
                     f"pero no aparece en la orden."
@@ -161,6 +163,7 @@ def generar_alertas(
                 "necesidad_formatos": nec_fmt,
                 "orden_formatos": int(orden_fmt),
                 "diferencia": int(orden_fmt) - nec_fmt,
+                "unidad_base": unidad_base,
                 "mensaje": (
                     f"Riesgo de quiebre: se piden {int(orden_fmt)} formato(s) "
                     f"pero se necesitan {nec_fmt} ({faltantes} menos)."
@@ -169,7 +172,6 @@ def generar_alertas(
             continue
 
         # --- EXCESO: pide más de 1 formato extra sobre lo necesario ---
-        # diferencia = orden_fmt - nec_fmt; si > 1.0 → exceso real
         if diferencia > 1.0:
             alertas.append({
                 "sucursal": suc,
@@ -182,6 +184,7 @@ def generar_alertas(
                 "necesidad_formatos": nec_fmt,
                 "orden_formatos": int(orden_fmt),
                 "diferencia": int(diferencia),
+                "unidad_base": unidad_base,
                 "mensaje": (
                     f"Posible exceso: se piden {int(orden_fmt)} formato(s) "
                     f"pero solo se necesitan {nec_fmt} "
@@ -197,7 +200,7 @@ def generar_alertas(
         alertas.append({
             "sucursal": row["sucursal"],
             "ingrediente_id": row["ingrediente_id"],
-            "nombre": row["ingrediente_id"],   # sin nombre oficial
+            "nombre": row["ingrediente_id"],
             "proveedor": "Desconocido",
             "tipo_alerta": "INGREDIENTE_DESCONOCIDO",
             "stock_actual": 0.0,
@@ -205,6 +208,7 @@ def generar_alertas(
             "necesidad_formatos": 0,
             "orden_formatos": int(row["cantidad_formatos"]),
             "diferencia": 0,
+            "unidad_base": "uds.",
             "mensaje": (
                 f"El ingrediente '{row['ingrediente_id']}' no existe en el "
                 f"catálogo. Verificar si es un error de escritura."
@@ -225,6 +229,7 @@ def generar_alertas(
         "necesidad_formatos",
         "orden_formatos",
         "diferencia",
+        "unidad_base",
         "mensaje",
     ]
 

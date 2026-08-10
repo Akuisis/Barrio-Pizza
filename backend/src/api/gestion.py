@@ -51,11 +51,13 @@ async def get_ordenes_por_proveedor():
         if prov not in agrupado:
             agrupado[prov] = []
         agrupado[prov].append({
-            "sucursal":        row["sucursal"],
-            "ingrediente_id":  row["ingrediente_id"],
-            "nombre":          row["nombre"] if str(row["nombre"]) != "nan" else row["ingrediente_id"],
-            "formato_compra":  row["formato_compra"] if str(row["formato_compra"]) != "nan" else "",
-            "cantidad_formatos": float(row["cantidad_formatos"]),
+            "sucursal":               row["sucursal"],
+            "ingrediente_id":         row["ingrediente_id"],
+            "nombre":                 row["nombre"] if str(row["nombre"]) != "nan" else row["ingrediente_id"],
+            "formato_compra":         row["formato_compra"] if str(row["formato_compra"]) != "nan" else "",
+            "cantidad_formatos":      float(row["cantidad_formatos"]),
+            "unidad_base_por_formato": float(row["unidad_base_por_formato"]) if str(row["unidad_base_por_formato"]) != "nan" else 1.0,
+            "en_catalogo":            row["ingrediente_id"] in ing["ingrediente_id"].values,
         })
 
     # Ordenar proveedores alfabéticamente

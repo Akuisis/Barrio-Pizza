@@ -10,243 +10,6 @@ const CONFIG = {
   API_URL: "https://barrio-pizza-api.onrender.com",
 };
 
-var options = function(type, height, numbers , color){
-  return {     
-    chart: {
-      height: height,
-      width: '100%',
-      type: type,
-      sparkline: {
-        enabled: true
-      },
-      toolbar: {
-        show: false,
-       },
-    },
-    grid: {
-        show: false,
-        padding: {
-            top: 0,
-            right: 0,
-            bottom: 0,
-            left: 0    
-        }
-    },
-    dataLabels: {
-      enabled: false
-    },
-    legend: {
-        show: false,
-    },
-    series: [
-    {
-        name: "serie1",
-        data: numbers
-    }
-    ],    
-    fill: {
-      colors: [color],
-    },
-    stroke:{
-        colors: [color],
-        width: 3
-    },    
-    yaxis: {
-        show: false,        
-    }, 
-    xaxis: {
-      show: false,
-      labels: {
-          show: false,
-      },   
-      axisBorder: {
-        show: false,        
-      },   
-      tooltip: {
-          enabled: false,
-      }
-    },
-    
-  };
-}
-  
-
-  var analytics_1 =  document.getElementsByClassName("analytics_1");
-    
-  if (analytics_1 != null && typeof(analytics_1) != 'undefined') {
-      var chart = new ApexCharts(analytics_1[0], options("area" , '51px' , numArr(10,99) , '#4fd1c5')); 
-      var chart_1 = new ApexCharts(analytics_1[1], options("area" , '51px' , numArr(10,99) , '#4c51bf')); 
-      chart.render();       
-      chart_1.render();       
-  }
-
-
-
-  
-   
-var sealsOptions = {
-    chart: {
-      height: 350,
-      type: "line",
-      stacked: false
-    },
-    dataLabels: {
-      enabled: false
-    },
-    colors: ['#99C2A2', '#C5EDAC', '#66C7F4'],
-    series: [
-      
-      {
-        name: 'Column A',
-        type: 'column',
-        data: [21.1, 23, 33.1, 34, 44.1, 44.9, 56.5, 58.5]
-      },
-      {
-        name: "Column B",
-        type: 'column',
-        data: [10, 19, 27, 26, 34, 35, 40, 38]
-      },
-      {
-        name: "Line C",
-        type: 'column',
-        data: [1.4, 2, 2.5, 1.5, 2.5, 2.8, 3.8, 4.6]
-      },
-    ],
-    stroke: {
-      width: [4, 4, 4]
-    },
-    plotOptions: {
-      bar: {
-        columnWidth: "20%"
-      }
-    },
-    xaxis: {
-      categories: [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016]
-    },
-    yaxis: [
-      {
-        seriesName: 'Column A',
-        axisTicks: {
-          show: true
-        },
-        axisBorder: {
-          show: true,
-        },
-        title: {
-          text: "Columns"
-        }
-      },
-      {
-        seriesName: 'Column A',
-        show: false
-      }, {
-        opposite: true,
-        seriesName: 'Line C',
-        axisTicks: {
-          show: true
-        },
-        axisBorder: {
-          show: true,
-        },
-        title: {
-          text: "Line"
-        }
-      }
-    ],
-    tooltip: {
-      shared: false,
-      intersect: true,
-      x: {
-        show: false
-      }
-    },
-    legend: {
-      horizontalAlign: "left",
-      offsetX: 40
-    }
-  };
-  
-  
-
-
-var sealsOverview = document.getElementById('sealsOverview');
-var sealsOverviewChart = new ApexCharts(sealsOverview, options('bar' , '100%', numArr(20,999) , '#30aba0')); 
-sealsOverviewChart.render();       
-var options = {     
-    chart: {
-    //   height: 280,
-      width: '100%',
-      type: "area",
-      toolbar: {
-        show: false,
-       },
-    },
-    grid: {
-        show: false,
-        padding: {
-            top: 0,
-            right: 0,
-            bottom: 0,
-            left: 0    
-        }
-    },
-    dataLabels: {
-      enabled: false
-    },
-    legend: {
-        show: false,
-    },
-    series: [
-    {
-        name: "serie1",
-        data: [44, 55, 41, 67, 22, 43, 21, 41, 56, 27, 43]
-    },
-    {
-        name: "serie2",
-        data: [54, 45, 51, 57, 32, 33, 31, 31, 46, 37, 33]
-    }
-    ],    
-    fill: {
-      type: "gradient",
-      gradient: {
-        shadeIntensity: 1,
-        opacityFrom: 0.9,
-        opacityTo: 0.7,
-        stops: [0,90, 100]
-      },
-      colors: ['#4fd1c5'],
-    },
-    stroke:{
-        colors: ['#4fd1c5'],
-        width: 3
-    },    
-    yaxis: {
-        show: false,        
-    }, 
-    xaxis: {
-      categories: [1, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10],
-      labels: {
-          show: false,
-      },   
-      axisBorder: {
-        show: false,        
-      },   
-      tooltip: {
-          enabled: false,
-      }
-    },
-    
-  };
-  
-
-  var SummaryChart =  document.getElementById("SummaryChart");
-  
-  if (SummaryChart != null && typeof(SummaryChart) != 'undefined') {
-    var chart = new ApexCharts(document.querySelector("#SummaryChart"), options); 
-    chart.render();
-  }
-  
-   
 // get the close btn
 var alert_button = document.getElementsByClassName("alert-btn-close");
 
@@ -530,3 +293,241 @@ Prism.languages.scss=Prism.languages.extend("css",{comment:{pattern:/(^|[^\\])(?
 !function(){var i=Object.assign||function(e,n){for(var t in n)n.hasOwnProperty(t)&&(e[t]=n[t]);return e};function e(e){this.defaults=i({},e)}function l(e){for(var n=0,t=0;t<e.length;++t)e.charCodeAt(t)=="\t".charCodeAt(0)&&(n+=3);return e.length+n}e.prototype={setDefaults:function(e){this.defaults=i(this.defaults,e)},normalize:function(e,n){for(var t in n=i(this.defaults,n)){var r=t.replace(/-(\w)/g,function(e,n){return n.toUpperCase()});"normalize"!==t&&"setDefaults"!==r&&n[t]&&this[r]&&(e=this[r].call(this,e,n[t]))}return e},leftTrim:function(e){return e.replace(/^\s+/,"")},rightTrim:function(e){return e.replace(/\s+$/,"")},tabsToSpaces:function(e,n){return n=0|n||4,e.replace(/\t/g,new Array(++n).join(" "))},spacesToTabs:function(e,n){return n=0|n||4,e.replace(RegExp(" {"+n+"}","g"),"\t")},removeTrailing:function(e){return e.replace(/\s*?$/gm,"")},removeInitialLineFeed:function(e){return e.replace(/^(?:\r?\n|\r)/,"")},removeIndent:function(e){var n=e.match(/^[^\S\n\r]*(?=\S)/gm);return n&&n[0].length?(n.sort(function(e,n){return e.length-n.length}),n[0].length?e.replace(RegExp("^"+n[0],"gm"),""):e):e},indent:function(e,n){return e.replace(/^[^\S\n\r]*(?=\S)/gm,new Array(++n).join("\t")+"$&")},breakLines:function(e,n){n=!0===n?80:0|n||80;for(var t=e.split("\n"),r=0;r<t.length;++r)if(!(l(t[r])<=n)){for(var i=t[r].split(/(\s+)/g),o=0,a=0;a<i.length;++a){var s=l(i[a]);n<(o+=s)&&(i[a]="\n"+i[a],o=s)}t[r]=i.join("")}return t.join("\n")}},"undefined"!=typeof module&&module.exports&&(module.exports=e),"undefined"!=typeof Prism&&(Prism.plugins.NormalizeWhitespace=new e({"remove-trailing":!0,"remove-indent":!0,"left-trim":!0,"right-trim":!0}),Prism.hooks.add("before-sanity-check",function(e){var n=Prism.plugins.NormalizeWhitespace;if(!e.settings||!1!==e.settings["whitespace-normalization"])if(e.element&&e.element.parentNode||!e.code){var t=e.element.parentNode,r=/(?:^|\s)no-whitespace-normalization(?:\s|$)/;if(e.code&&t&&"pre"===t.nodeName.toLowerCase()&&!r.test(t.className)&&!r.test(e.element.className)){for(var i=t.childNodes,o="",a="",s=!1,l=0;l<i.length;++l){var c=i[l];c==e.element?s=!0:"#text"===c.nodeName&&(s?a+=c.nodeValue:o+=c.nodeValue,t.removeChild(c),--l)}if(e.element.children.length&&Prism.plugins.KeepMarkup){var u=o+e.element.innerHTML+a;e.element.innerHTML=n.normalize(u,e.settings),e.code=e.element.textContent}else e.code=o+e.code+a,e.code=n.normalize(e.code,e.settings)}}else e.code=n.normalize(e.code,e.settings)}))}();
 !function(){if("undefined"!=typeof self&&self.Prism&&self.document){var i=[],l={},c=function(){};Prism.plugins.toolbar={};var e=Prism.plugins.toolbar.registerButton=function(e,n){var t;t="function"==typeof n?n:function(e){var t;return"function"==typeof n.onClick?((t=document.createElement("button")).type="button",t.addEventListener("click",function(){n.onClick.call(this,e)})):"string"==typeof n.url?(t=document.createElement("a")).href=n.url:t=document.createElement("span"),n.className&&t.classList.add(n.className),t.textContent=n.text,t},e in l?console.warn('There is a button with the key "'+e+'" registered already.'):i.push(l[e]=t)},t=Prism.plugins.toolbar.hook=function(a){var e=a.element.parentNode;if(e&&/pre/i.test(e.nodeName)&&!e.parentNode.classList.contains("code-toolbar")){var t=document.createElement("div");t.classList.add("code-toolbar"),e.parentNode.insertBefore(t,e),t.appendChild(e);var r=document.createElement("div");r.classList.add("toolbar");var n=i,o=function(e){for(;e;){var t=e.getAttribute("data-toolbar-order");if(null!=t)return(t=t.trim()).length?t.split(/\s*,\s*/g):[];e=e.parentElement}}(a.element);o&&(n=o.map(function(e){return l[e]||c})),n.forEach(function(e){var t=e(a);if(t){var n=document.createElement("div");n.classList.add("toolbar-item"),n.appendChild(t),r.appendChild(n)}}),t.appendChild(r)}};e("label",function(e){var t=e.element.parentNode;if(t&&/pre/i.test(t.nodeName)&&t.hasAttribute("data-label")){var n,a,r=t.getAttribute("data-label");try{a=document.querySelector("template#"+r)}catch(e){}return a?n=a.content:(t.hasAttribute("data-url")?(n=document.createElement("a")).href=t.getAttribute("data-url"):n=document.createElement("span"),n.textContent=r),n}}),Prism.hooks.add("complete",t)}}();
 !function(){if("undefined"!=typeof self&&self.Prism&&self.document)if(Prism.plugins.toolbar){var r=window.ClipboardJS||void 0;r||"function"!=typeof require||(r=require("clipboard"));var i=[];if(!r){var o=document.createElement("script"),e=document.querySelector("head");o.onload=function(){if(r=window.ClipboardJS)for(;i.length;)i.pop()()},o.src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js",e.appendChild(o)}Prism.plugins.toolbar.registerButton("copy-to-clipboard",function(e){var t=document.createElement("button");return t.textContent="Copy",r?o():i.push(o),t;function o(){var o=new r(t,{text:function(){return e.code}});o.on("success",function(){t.textContent="Copied!",n()}),o.on("error",function(){t.textContent="Press Ctrl+C to copy",n()})}function n(){setTimeout(function(){t.textContent="Copy"},5e3)}})}else console.warn("Copy to Clipboard plugin loaded before Toolbar plugin.")}();
+
+var options = function(type, height, numbers , color){
+  return {     
+    chart: {
+      height: height,
+      width: '100%',
+      type: type,
+      sparkline: {
+        enabled: true
+      },
+      toolbar: {
+        show: false,
+       },
+    },
+    grid: {
+        show: false,
+        padding: {
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0    
+        }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    legend: {
+        show: false,
+    },
+    series: [
+    {
+        name: "serie1",
+        data: numbers
+    }
+    ],    
+    fill: {
+      colors: [color],
+    },
+    stroke:{
+        colors: [color],
+        width: 3
+    },    
+    yaxis: {
+        show: false,        
+    }, 
+    xaxis: {
+      show: false,
+      labels: {
+          show: false,
+      },   
+      axisBorder: {
+        show: false,        
+      },   
+      tooltip: {
+          enabled: false,
+      }
+    },
+    
+  };
+}
+  
+
+  var analytics_1 =  document.getElementsByClassName("analytics_1");
+    
+  if (analytics_1 != null && typeof(analytics_1) != 'undefined') {
+      var chart = new ApexCharts(analytics_1[0], options("area" , '51px' , numArr(10,99) , '#4fd1c5')); 
+      var chart_1 = new ApexCharts(analytics_1[1], options("area" , '51px' , numArr(10,99) , '#4c51bf')); 
+      chart.render();       
+      chart_1.render();       
+  }
+
+
+
+  
+   
+var sealsOptions = {
+    chart: {
+      height: 350,
+      type: "line",
+      stacked: false
+    },
+    dataLabels: {
+      enabled: false
+    },
+    colors: ['#99C2A2', '#C5EDAC', '#66C7F4'],
+    series: [
+      
+      {
+        name: 'Column A',
+        type: 'column',
+        data: [21.1, 23, 33.1, 34, 44.1, 44.9, 56.5, 58.5]
+      },
+      {
+        name: "Column B",
+        type: 'column',
+        data: [10, 19, 27, 26, 34, 35, 40, 38]
+      },
+      {
+        name: "Line C",
+        type: 'column',
+        data: [1.4, 2, 2.5, 1.5, 2.5, 2.8, 3.8, 4.6]
+      },
+    ],
+    stroke: {
+      width: [4, 4, 4]
+    },
+    plotOptions: {
+      bar: {
+        columnWidth: "20%"
+      }
+    },
+    xaxis: {
+      categories: [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016]
+    },
+    yaxis: [
+      {
+        seriesName: 'Column A',
+        axisTicks: {
+          show: true
+        },
+        axisBorder: {
+          show: true,
+        },
+        title: {
+          text: "Columns"
+        }
+      },
+      {
+        seriesName: 'Column A',
+        show: false
+      }, {
+        opposite: true,
+        seriesName: 'Line C',
+        axisTicks: {
+          show: true
+        },
+        axisBorder: {
+          show: true,
+        },
+        title: {
+          text: "Line"
+        }
+      }
+    ],
+    tooltip: {
+      shared: false,
+      intersect: true,
+      x: {
+        show: false
+      }
+    },
+    legend: {
+      horizontalAlign: "left",
+      offsetX: 40
+    }
+  };
+  
+  
+
+
+var sealsOverview = document.getElementById('sealsOverview');
+var sealsOverviewChart = new ApexCharts(sealsOverview, options('bar' , '100%', numArr(20,999) , '#30aba0')); 
+sealsOverviewChart.render();       
+var options = {     
+    chart: {
+    //   height: 280,
+      width: '100%',
+      type: "area",
+      toolbar: {
+        show: false,
+       },
+    },
+    grid: {
+        show: false,
+        padding: {
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0    
+        }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    legend: {
+        show: false,
+    },
+    series: [
+    {
+        name: "serie1",
+        data: [44, 55, 41, 67, 22, 43, 21, 41, 56, 27, 43]
+    },
+    {
+        name: "serie2",
+        data: [54, 45, 51, 57, 32, 33, 31, 31, 46, 37, 33]
+    }
+    ],    
+    fill: {
+      type: "gradient",
+      gradient: {
+        shadeIntensity: 1,
+        opacityFrom: 0.9,
+        opacityTo: 0.7,
+        stops: [0,90, 100]
+      },
+      colors: ['#4fd1c5'],
+    },
+    stroke:{
+        colors: ['#4fd1c5'],
+        width: 3
+    },    
+    yaxis: {
+        show: false,        
+    }, 
+    xaxis: {
+      categories: [1, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10],
+      labels: {
+          show: false,
+      },   
+      axisBorder: {
+        show: false,        
+      },   
+      tooltip: {
+          enabled: false,
+      }
+    },
+    
+  };
+  
+
+  var SummaryChart =  document.getElementById("SummaryChart");
+  
+  if (SummaryChart != null && typeof(SummaryChart) != 'undefined') {
+    var chart = new ApexCharts(document.querySelector("#SummaryChart"), options); 
+    chart.render();
+  }
+  
+   
