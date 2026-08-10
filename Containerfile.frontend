@@ -27,6 +27,9 @@ RUN printf 'server {\n\
   listen 80;\n\
   root /usr/share/nginx/html;\n\
   index inicio.html;\n\
+  location = / {\n\
+    return 301 /inicio.html;\n\
+  }\n\
   location / {\n\
     try_files $uri $uri/ /inicio.html;\n\
   }\n\

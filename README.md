@@ -164,6 +164,8 @@ podman-compose up --build
 
 Abrir en el browser: **http://localhost:8080/inicio.html**
 
+> `http://localhost:8080` redirige automáticamente a `/inicio.html` — ambas URLs funcionan.
+
 ### Comandos útiles
 
 ```bash
